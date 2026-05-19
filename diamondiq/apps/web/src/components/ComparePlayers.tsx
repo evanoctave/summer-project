@@ -4,6 +4,7 @@ import * as api from '../lib/api';
 import SearchBar from './SearchBar';
 import LoadingState from './LoadingState';
 import ErrorState from './ErrorState';
+import { ArrowUpRight, Minus } from 'lucide-react';
 
 interface Props {
   defaultPlayerA: PlayerSearchResult | null;
@@ -11,14 +12,10 @@ interface Props {
   group: StatGroup;
 }
 
-function AdvantageCell({ advantage, side }: { advantage: string; side: 'playerA' | 'playerB' }) {
-  if (advantage === side) {
-    return <span className="text-accent-green font-bold">WIN</span>;
-  }
-  if (advantage === 'tied') {
-    return <span className="text-gray-500">TIE</span>;
-  }
-  return <span className="text-gray-600">—</span>;
+function AdvBadge({ side, adv }: { side: 'playerA' | 'playerB'; adv: string }) {
+  if (adv === side) return <ArrowUpRight size={13} className="text-hot-DEFAULT flex-shrink-0" strokeWidth={2.5} />;
+  if (adv === 'tied') return <Minus size={13} className="text-ink-muted flex-shrink-0" strokeWidth={2} />;
+  return <span className="w-[13px]" />;
 }
 
 export default function ComparePlayers({ defaultPlayerA, season, group }: Props) {
@@ -47,117 +44,120 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
   const bWins = result?.comparisonRows.filter((r) => r.advantage === 'playerB').length ?? 0;
 
   return (
-    <div className="mt-8 rounded-lg border border-surface-border bg-surface-800 overflow-hidden">
-      <div className="px-5 py-4 border-b border-surface-border">
-        <h2 className="text-sm font-semibold text-gray-300 uppercase tracking-wider">Compare Players</h2>
-        <p className="text-xs text-gray-500 mt-1">Select two players to compare their {season} {group} stats.</p>
-      </div>
-
-      <div className="p-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-xs text-gray-500 mb-1.5 font-medium uppercase tracking-wider">Player A</label>
-            <SearchBar
-              onPlayerSelect={(p) => { setPlayerA(p); setResult(null); }}
-              selectedPlayerId={playerA?.id}
-              placeholder="Search player A..."
-              compact
-            />
-            {playerA && (
-              <p className="mt-1.5 text-xs text-accent-blue truncate">{playerA.fullName} — {playerA.currentTeam?.name ?? 'N/A'}</p>
-            )}
-          </div>
-          <div>
-            <label className="block text-xs text-gray-500 mb-1.5 font-medium uppercase tracking-wider">Player B</label>
-            <SearchBar
-              onPlayerSelect={(p) => { setPlayerB(p); setResult(null); }}
-              selectedPlayerId={playerB?.id}
-              placeholder="Search player B..."
-              compact
-            />
-            {playerB && (
-              <p className="mt-1.5 text-xs text-accent-blue truncate">{playerB.fullName} — {playerB.currentTeam?.name ?? 'N/A'}</p>
-            )}
-          </div>
+    <section className="mt-8" id="compare">
+      <div className="card overflow-hidden">
+        {/* Header */}
+        <div className="px-6 py-5 border-b border-border">
+          <h2 className="text-base font-bold tracking-tight text-ink">Compare Players</h2>
+          <p className="text-sm text-ink-muted mt-0.5">
+            Select two players to compare their {season} {group} stats side-by-side.
+          </p>
         </div>
 
-        <button
-          onClick={handleCompare}
-          disabled={!playerA || !playerB || isLoading}
-          className="px-5 py-2 rounded-lg bg-accent-blue text-white text-sm font-medium hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        >
-          {isLoading ? 'Comparing...' : 'Compare'}
-        </button>
-      </div>
-
-      {isLoading && <LoadingState message="Fetching comparison data..." />}
-      {error && <div className="px-5 pb-5"><ErrorState message={error} onRetry={handleCompare} /></div>}
-
-      {result && !isLoading && (
-        <div className="border-t border-surface-border">
-          {/* Winner banner */}
-          {result.winner && (
-            <div className="px-5 py-3 bg-accent-green/5 border-b border-surface-border">
-              <p className="text-xs text-accent-green font-semibold uppercase tracking-wider mb-0.5">
-                {result.winner.category} — Edge
-              </p>
-              <p className="text-sm text-gray-300">{result.winner.reason}</p>
+        {/* Search row */}
+        <div className="p-6 border-b border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label className="stat-label block mb-2">Player A</label>
+              <SearchBar
+                onPlayerSelect={(p) => { setPlayerA(p); setResult(null); }}
+                selectedPlayerId={playerA?.id}
+                placeholder="Search player A…"
+                compact
+              />
+              {playerA && (
+                <p className="mt-1.5 text-xs text-accent font-medium truncate">{playerA.fullName}</p>
+              )}
             </div>
-          )}
-          {!result.winner && (
-            <div className="px-5 py-3 bg-surface-700 border-b border-surface-border">
-              <p className="text-sm text-gray-400">These two players are evenly matched in the selected categories.</p>
+            <div>
+              <label className="stat-label block mb-2">Player B</label>
+              <SearchBar
+                onPlayerSelect={(p) => { setPlayerB(p); setResult(null); }}
+                selectedPlayerId={playerB?.id}
+                placeholder="Search player B…"
+                compact
+              />
+              {playerB && (
+                <p className="mt-1.5 text-xs text-accent font-medium truncate">{playerB.fullName}</p>
+              )}
             </div>
-          )}
+          </div>
+          <button
+            onClick={handleCompare}
+            disabled={!playerA || !playerB || isLoading}
+            className="btn-primary"
+          >
+            {isLoading ? 'Comparing…' : 'Compare players'}
+          </button>
+        </div>
 
-          {/* Comparison table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-surface-border">
-                  <th className="text-left px-5 py-3 text-xs text-gray-500 font-medium uppercase tracking-wider w-1/4">
-                    {result.playerA.name}
-                    <span className={`ml-2 text-xs font-bold ${aWins > bWins ? 'text-accent-green' : 'text-gray-600'}`}>
-                      ({aWins} W)
-                    </span>
-                  </th>
-                  <th className="text-center px-4 py-3 text-xs text-gray-500 font-medium uppercase tracking-wider">Stat</th>
-                  <th className="text-right px-5 py-3 text-xs text-gray-500 font-medium uppercase tracking-wider w-1/4">
-                    {result.playerB.name}
-                    <span className={`ml-2 text-xs font-bold ${bWins > aWins ? 'text-accent-green' : 'text-gray-600'}`}>
-                      ({bWins} W)
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.comparisonRows.map((row, i) => (
-                  <tr
-                    key={i}
-                    className={`border-b border-surface-border/50 ${i % 2 === 0 ? '' : 'bg-surface-700/20'}`}
-                  >
-                    <td className={`px-5 py-3 font-mono text-sm ${row.advantage === 'playerA' ? 'text-white font-bold' : 'text-gray-500'}`}>
-                      <div className="flex items-center gap-2">
-                        <AdvantageCell advantage={row.advantage} side="playerA" />
-                        {row.playerA}
-                      </div>
-                    </td>
-                    <td className="text-center px-4 py-3 text-xs text-gray-500 font-medium uppercase tracking-wider">
-                      {row.label}
-                    </td>
-                    <td className={`px-5 py-3 font-mono text-sm text-right ${row.advantage === 'playerB' ? 'text-white font-bold' : 'text-gray-500'}`}>
-                      <div className="flex items-center justify-end gap-2">
-                        {row.playerB}
-                        <AdvantageCell advantage={row.advantage} side="playerB" />
-                      </div>
-                    </td>
+        {isLoading && <LoadingState message="Fetching comparison data…" />}
+        {error && <div className="p-6"><ErrorState message={error} onRetry={handleCompare} /></div>}
+
+        {result && !isLoading && (
+          <>
+            {/* Winner banner */}
+            {result.winner ? (
+              <div className="px-6 py-4 bg-hot-bg/60 border-b border-hot-DEFAULT/20">
+                <p className="text-xs font-bold text-hot-DEFAULT uppercase tracking-widest mb-0.5">
+                  {result.winner.category}
+                </p>
+                <p className="text-sm text-ink">{result.winner.reason}</p>
+              </div>
+            ) : (
+              <div className="px-6 py-4 bg-canvas border-b border-border">
+                <p className="text-sm text-ink-secondary">These players are evenly matched across the selected categories.</p>
+              </div>
+            )}
+
+            {/* Comparison table */}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border bg-canvas">
+                    <th className="text-left px-6 py-3 text-xs font-semibold text-ink">
+                      {result.playerA.name}
+                      {aWins > 0 && (
+                        <span className={`ml-2 text-2xs font-bold ${aWins > bWins ? 'text-hot-DEFAULT' : 'text-ink-muted'}`}>
+                          {aWins}W
+                        </span>
+                      )}
+                    </th>
+                    <th className="text-center px-4 py-3 stat-label">Stat</th>
+                    <th className="text-right px-6 py-3 text-xs font-semibold text-ink">
+                      {result.playerB.name}
+                      {bWins > 0 && (
+                        <span className={`ml-2 text-2xs font-bold ${bWins > aWins ? 'text-hot-DEFAULT' : 'text-ink-muted'}`}>
+                          {bWins}W
+                        </span>
+                      )}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-    </div>
+                </thead>
+                <tbody>
+                  {result.comparisonRows.map((row, i) => (
+                    <tr key={i} className={`border-b border-border/50 hover:bg-canvas/50 transition-colors ${i % 2 === 0 ? '' : 'bg-canvas/30'}`}>
+                      <td className={`px-6 py-3 text-sm font-mono ${row.advantage === 'playerA' ? 'font-bold text-ink' : 'text-ink-muted'}`}>
+                        <div className="flex items-center gap-1.5">
+                          <AdvBadge side="playerA" adv={row.advantage} />
+                          {row.playerA}
+                        </div>
+                      </td>
+                      <td className="stat-label text-center px-4 py-3">{row.label}</td>
+                      <td className={`px-6 py-3 text-sm font-mono text-right ${row.advantage === 'playerB' ? 'font-bold text-ink' : 'text-ink-muted'}`}>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {row.playerB}
+                          <AdvBadge side="playerB" adv={row.advantage} />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

@@ -6,17 +6,19 @@ interface Props {
 }
 
 export default function StatCard({ label, value, sub, highlight }: Props) {
+  const displayValue = value === '' || value === undefined || value === null ? 'N/A' : value;
+
   return (
-    <div className={`rounded-lg border p-4 flex flex-col gap-1 ${
-      highlight
-        ? 'border-accent-blue/40 bg-accent-blue/5'
-        : 'border-surface-border bg-surface-700'
+    <div className={`card p-4 sm:p-5 flex flex-col gap-1 transition-shadow duration-150 hover:shadow-card-hover ${
+      highlight ? 'ring-1 ring-accent/20' : ''
     }`}>
-      <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{label}</span>
-      <span className={`text-2xl font-bold font-mono ${highlight ? 'text-accent-blue' : 'text-white'}`}>
-        {value === '' || value === undefined || value === null ? 'N/A' : value}
+      <span className="stat-label">{label}</span>
+      <span className={`text-2xl sm:text-3xl font-bold tracking-tight font-mono ${
+        highlight ? 'text-accent' : 'text-ink'
+      }`}>
+        {displayValue}
       </span>
-      {sub && <span className="text-xs text-gray-500">{sub}</span>}
+      {sub && <span className="text-2xs text-ink-muted">{sub}</span>}
     </div>
   );
 }

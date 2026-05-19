@@ -1,107 +1,118 @@
 import { PlayerAnalysis, PerformanceStatus, HittingMetrics, PitchingMetrics } from '../lib/types';
 import { fmtPct } from '../lib/formatters';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface Props {
   analysis: PlayerAnalysis;
 }
 
-const STATUS_STYLES: Record<PerformanceStatus, { bg: string; text: string; ring: string; label: string }> = {
-  'Hot':      { bg: 'bg-red-500/10',    text: 'text-red-400',    ring: 'ring-red-500/40',    label: 'HOT' },
-  'Warm':     { bg: 'bg-orange-500/10', text: 'text-orange-400', ring: 'ring-orange-500/40', label: 'WARM' },
-  'Neutral':  { bg: 'bg-gray-500/10',   text: 'text-gray-400',   ring: 'ring-gray-500/40',   label: 'NEUTRAL' },
-  'Cold':     { bg: 'bg-blue-500/10',   text: 'text-blue-400',   ring: 'ring-blue-500/40',   label: 'COLD' },
-  'Ice Cold': { bg: 'bg-indigo-500/10', text: 'text-indigo-400', ring: 'ring-indigo-500/40', label: 'ICE COLD' },
+type StatusConfig = {
+  badge: string;
+  score: string;
+  ring: string;
+  track: string;
+  label: string;
 };
 
-function ScoreRing({ score, status }: { score: number; status: PerformanceStatus }) {
-  const style = STATUS_STYLES[status];
-  const circumference = 2 * Math.PI * 28;
-  const offset = circumference - (score / 100) * circumference;
+const STATUS_CONFIG: Record<PerformanceStatus, StatusConfig> = {
+  'Hot':      { badge: 'bg-hot-bg text-hot-text',     score: 'text-hot-DEFAULT',     ring: 'text-hot-DEFAULT',     track: '#E8F5EF', label: 'Hot' },
+  'Warm':     { badge: 'bg-warm-bg text-warm-text',   score: 'text-warm-DEFAULT',    ring: 'text-warm-DEFAULT',    track: '#FEF9E7', label: 'Warm' },
+  'Neutral':  { badge: 'bg-canvas text-ink-secondary',score: 'text-ink-secondary',   ring: 'text-ink-muted',       track: '#F4F4F4', label: 'Neutral' },
+  'Cold':     { badge: 'bg-cold-bg text-cold-text',   score: 'text-cold-DEFAULT',    ring: 'text-cold-DEFAULT',    track: '#FEF2F2', label: 'Cold' },
+  'Ice Cold': { badge: 'bg-icecold-bg text-icecold-text', score: 'text-icecold-DEFAULT', ring: 'text-icecold-DEFAULT', track: '#F5F3FF', label: 'Ice Cold' },
+};
 
+function ScoreArc({ score, cfg }: { score: number; cfg: StatusConfig }) {
+  const r = 34;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (score / 100) * circ;
   return (
-    <div className={`relative w-20 h-20 rounded-full ring-2 ${style.ring} flex items-center justify-center ${style.bg}`}>
-      <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 64 64">
-        <circle cx="32" cy="32" r="28" fill="none" stroke="#30363d" strokeWidth="3" />
-        <circle
-          cx="32" cy="32" r="28" fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          className={style.text}
-        />
-      </svg>
-      <span className={`text-xl font-bold font-mono z-10 ${style.text}`}>{score}</span>
-    </div>
+    <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden>
+      <circle cx="44" cy="44" r={r} fill="none" stroke={cfg.track} strokeWidth="6" />
+      <circle
+        cx="44" cy="44" r={r} fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        transform="rotate(-90 44 44)"
+        className={cfg.ring}
+      />
+      <text x="44" y="49" textAnchor="middle" className={`font-bold text-[18px] ${cfg.score}`}
+        style={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+        {score}
+      </text>
+    </svg>
   );
 }
 
 export default function HotColdPanel({ analysis }: Props) {
-  const style = STATUS_STYLES[analysis.status];
+  const cfg = STATUS_CONFIG[analysis.status];
   const m = analysis.metrics;
 
   return (
-    <div className="rounded-lg border border-surface-border bg-surface-800 p-5">
-      <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-        Hot / Cold Score
-      </h3>
-
-      <div className="flex items-center gap-5 mb-5">
-        <ScoreRing score={analysis.hotColdScore} status={analysis.status} />
-        <div>
-          <span className={`text-xs font-bold tracking-widest px-2 py-1 rounded ${style.bg} ${style.text}`}>
-            {style.label}
-          </span>
-          <p className="text-sm text-gray-400 mt-2 max-w-xs leading-relaxed">{analysis.summary}</p>
-        </div>
+    <div className="card p-6 flex flex-col gap-5">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-ink">Recent Form</h3>
+        <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badge}`}>
+          {cfg.label}
+        </span>
       </div>
 
-      {/* Key metrics */}
-      <div className="grid grid-cols-2 gap-3 mb-5 p-3 rounded-lg bg-surface-700">
+      {/* Score + summary */}
+      <div className="flex items-center gap-5">
+        <ScoreArc score={analysis.hotColdScore} cfg={cfg} />
+        <p className="text-sm text-ink-secondary leading-relaxed flex-1">{analysis.summary}</p>
+      </div>
+
+      {/* Metrics grid */}
+      <div className="grid grid-cols-3 gap-2 p-4 rounded-2xl bg-canvas border border-border">
         {analysis.group === 'hitting' ? (
           <>
-            <MetricRow label="Recent AVG" value={(m as HittingMetrics).recentAvg.toFixed(3).replace(/^0/, '')} />
-            <MetricRow label="Recent OPS" value={(m as HittingMetrics).recentOps.toFixed(3).replace(/^0/, '')} />
-            <MetricRow label="HR (sample)" value={String((m as HittingMetrics).homeRuns)} />
-            <MetricRow label="RBI (sample)" value={String((m as HittingMetrics).rbi)} />
-            <MetricRow label="K Rate" value={fmtPct((m as HittingMetrics).strikeoutRateEstimate)} />
-            <MetricRow label="BB Rate" value={fmtPct((m as HittingMetrics).walkRateEstimate)} />
+            <Metric label="Recent AVG" value={(m as HittingMetrics).recentAvg.toFixed(3).replace(/^0/, '')} />
+            <Metric label="Recent OPS" value={(m as HittingMetrics).recentOps.toFixed(3).replace(/^0/, '')} />
+            <Metric label="HR" value={String((m as HittingMetrics).homeRuns)} />
+            <Metric label="RBI" value={String((m as HittingMetrics).rbi)} />
+            <Metric label="K Rate" value={fmtPct((m as HittingMetrics).strikeoutRateEstimate)} />
+            <Metric label="BB Rate" value={fmtPct((m as HittingMetrics).walkRateEstimate)} />
           </>
         ) : (
           <>
-            <MetricRow label="Recent ERA" value={(m as PitchingMetrics).recentEra.toFixed(2)} />
-            <MetricRow label="Recent WHIP" value={(m as PitchingMetrics).recentWhip.toFixed(2)} />
-            <MetricRow label="K (sample)" value={String((m as PitchingMetrics).strikeOuts)} />
-            <MetricRow label="BB (sample)" value={String((m as PitchingMetrics).baseOnBalls)} />
-            <MetricRow label="IP (sample)" value={(m as PitchingMetrics).inningsPitched.toFixed(1)} />
-            <MetricRow label="ER (sample)" value={String((m as PitchingMetrics).earnedRuns)} />
+            <Metric label="Recent ERA" value={(m as PitchingMetrics).recentEra.toFixed(2)} />
+            <Metric label="Recent WHIP" value={(m as PitchingMetrics).recentWhip.toFixed(2)} />
+            <Metric label="K" value={String((m as PitchingMetrics).strikeOuts)} />
+            <Metric label="BB" value={String((m as PitchingMetrics).baseOnBalls)} />
+            <Metric label="IP" value={(m as PitchingMetrics).inningsPitched.toFixed(1)} />
+            <Metric label="ER" value={String((m as PitchingMetrics).earnedRuns)} />
           </>
         )}
       </div>
 
+      {/* Strengths */}
       {analysis.strengths.length > 0 && (
-        <div className="mb-3">
-          <p className="text-xs font-semibold text-accent-green uppercase tracking-wider mb-2">Strengths</p>
-          <ul className="space-y-1">
+        <div>
+          <p className="text-2xs uppercase tracking-widest text-ink-muted font-medium mb-2.5">Strengths</p>
+          <ul className="space-y-1.5">
             {analysis.strengths.map((s, i) => (
-              <li key={i} className="text-xs text-gray-400 flex gap-2">
-                <span className="text-accent-green mt-0.5">+</span>
-                <span>{s}</span>
+              <li key={i} className="flex items-start gap-2 text-sm text-ink-secondary">
+                <CheckCircle2 size={14} className="text-hot-DEFAULT flex-shrink-0 mt-0.5" strokeWidth={2} />
+                {s}
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      {/* Concerns */}
       {analysis.concerns.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-accent-orange uppercase tracking-wider mb-2">Concerns</p>
-          <ul className="space-y-1">
+          <p className="text-2xs uppercase tracking-widest text-ink-muted font-medium mb-2.5">Watch</p>
+          <ul className="space-y-1.5">
             {analysis.concerns.map((c, i) => (
-              <li key={i} className="text-xs text-gray-400 flex gap-2">
-                <span className="text-accent-orange mt-0.5">–</span>
-                <span>{c}</span>
+              <li key={i} className="flex items-start gap-2 text-sm text-ink-secondary">
+                <AlertCircle size={14} className="text-warm-DEFAULT flex-shrink-0 mt-0.5" strokeWidth={2} />
+                {c}
               </li>
             ))}
           </ul>
@@ -111,11 +122,11 @@ export default function HotColdPanel({ analysis }: Props) {
   );
 }
 
-function MetricRow({ label, value }: { label: string; value: string }) {
+function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center">
-      <span className="text-xs text-gray-500">{label}</span>
-      <span className="text-xs font-mono font-medium text-gray-300">{value}</span>
+    <div className="text-center">
+      <p className="text-2xs uppercase tracking-widest text-ink-muted">{label}</p>
+      <p className="text-base font-bold font-mono text-ink tracking-tight mt-0.5">{value}</p>
     </div>
   );
 }
