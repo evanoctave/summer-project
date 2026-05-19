@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #F7F8F5;
+    color: #101418;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #F0F2ED; }
+  ::-webkit-scrollbar-thumb { background: #CDD1CA; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #A9B0A4; }
+}
+
+@layer components {
+  /* Card primitive */
+  .card {
+    @apply bg-canvas-card border border-border rounded-2xl shadow-card;
+  }
+
+  /* Section wrapper */
+  .section {
+    @apply px-5 sm:px-8 py-10 sm:py-16;
+  }
+
+  /* Stat label */
+  .stat-label {
+    @apply text-2xs uppercase tracking-widest text-ink-muted font-medium;
+  }
+
+  /* Stat value */
+  .stat-value {
+    @apply text-3xl font-bold tracking-tight text-ink font-mono;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 bg-accent text-white px-5 py-2.5 rounded-full font-semibold text-sm
+           hover:bg-accent-dark transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent/40
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 bg-canvas-card text-ink border border-border px-5 py-2.5 rounded-full
+           font-semibold text-sm hover:bg-canvas hover:border-border-strong transition-all duration-150
+           focus:outline-none focus:ring-2 focus:ring-accent/20;
+  }
+
+  /* Input base */
+  .input-base {
+    @apply w-full bg-canvas-card border border-border rounded-2xl text-ink placeholder-ink-muted
+           focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-all duration-150;
+  }
+}
+
+/* Skeleton pulse */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.skeleton {
+  background: #E4E7E1;
+  border-radius: 8px;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}

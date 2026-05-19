@@ -1,0 +1,184 @@
+// Mirror of backend response shapes — used throughout the frontend
+
+export interface PlayerSearchResult {
+  id: number;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  primaryNumber?: string;
+  currentTeam?: { id: number; name: string };
+  primaryPosition?: { code: string; name: string; abbreviation: string };
+  batSide?: string;
+  pitchHand?: string;
+}
+
+export interface PlayerProfile {
+  id: number;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  birthDate?: string;
+  currentAge?: number;
+  height?: string;
+  weight?: number;
+  currentTeam?: { id: number; name: string };
+  primaryPosition?: { name: string; abbreviation: string };
+  batSide?: string;
+  pitchHand?: string;
+  mlbDebutDate?: string;
+}
+
+export interface HittingStats {
+  gamesPlayed: number;
+  atBats: number;
+  runs: number;
+  hits: number;
+  doubles: number;
+  triples: number;
+  homeRuns: number;
+  rbi: number;
+  baseOnBalls: number;
+  strikeOuts: number;
+  stolenBases: number;
+  avg: string;
+  obp: string;
+  slg: string;
+  ops: string;
+}
+
+export interface PitchingStats {
+  gamesPlayed: number;
+  gamesStarted: number;
+  wins: number;
+  losses: number;
+  era: string;
+  inningsPitched: string;
+  strikeOuts: number;
+  baseOnBalls: number;
+  whip: string;
+  avg: string;
+}
+
+export interface PlayerSeasonStats {
+  playerId: number;
+  season: string;
+  group: 'hitting' | 'pitching';
+  stats: HittingStats | PitchingStats;
+}
+
+export interface HittingGameLog {
+  date: string;
+  opponent: string;
+  isHome: boolean;
+  stats: {
+    atBats: number;
+    runs: number;
+    hits: number;
+    homeRuns: number;
+    rbi: number;
+    baseOnBalls: number;
+    strikeOuts: number;
+    avg: string;
+    ops: string;
+  };
+}
+
+export interface PitchingGameLog {
+  date: string;
+  opponent: string;
+  isHome: boolean;
+  stats: {
+    inningsPitched: string;
+    hits: number;
+    runs: number;
+    earnedRuns: number;
+    baseOnBalls: number;
+    strikeOuts: number;
+    homeRuns: number;
+    era: string;
+  };
+}
+
+export type GameLog = HittingGameLog | PitchingGameLog;
+
+export interface PlayerGameLogs {
+  playerId: number;
+  season: string;
+  group: 'hitting' | 'pitching';
+  logs: GameLog[];
+}
+
+export interface ChartDataPoint {
+  date: string;
+  hits?: number;
+  homeRuns?: number;
+  rbi?: number;
+  strikeOuts?: number;
+  earnedRuns?: number;
+  inningsPitched?: number;
+}
+
+export interface HittingMetrics {
+  recentAvg: number;
+  recentOps: number;
+  homeRuns: number;
+  rbi: number;
+  strikeoutRateEstimate: number;
+  walkRateEstimate: number;
+}
+
+export interface PitchingMetrics {
+  recentEra: number;
+  recentWhip: number;
+  strikeOuts: number;
+  baseOnBalls: number;
+  inningsPitched: number;
+  earnedRuns: number;
+}
+
+export type PerformanceStatus = 'Hot' | 'Warm' | 'Neutral' | 'Cold' | 'Ice Cold';
+
+export interface PlayerAnalysis {
+  playerId: number;
+  season: string;
+  group: 'hitting' | 'pitching';
+  hotColdScore: number;
+  status: PerformanceStatus;
+  summary: string;
+  metrics: HittingMetrics | PitchingMetrics;
+  strengths: string[];
+  concerns: string[];
+  chartData: ChartDataPoint[];
+}
+
+export interface ComparisonRow {
+  label: string;
+  playerA: string | number;
+  playerB: string | number;
+  advantage: 'playerA' | 'playerB' | 'tied';
+}
+
+export interface CompareResponse {
+  season: string;
+  group: 'hitting' | 'pitching';
+  playerA: {
+    id: number;
+    name: string;
+    stats: Record<string, string | number>;
+    hotColdScore: number;
+  };
+  playerB: {
+    id: number;
+    name: string;
+    stats: Record<string, string | number>;
+    hotColdScore: number;
+  };
+  winner: {
+    category: string;
+    playerId: number;
+    reason: string;
+  } | null;
+  comparisonRows: ComparisonRow[];
+}
+
+export type StatGroup = 'hitting' | 'pitching';

@@ -1,0 +1,26 @@
+import 'dotenv/config';
+import express, { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import { healthRouter } from './routes/health';
+import { playersRouter } from './routes/players';
+import { compareRouter } from './routes/compare';
+
+const app = express();
+const PORT = process.env.PORT ?? 4000;
+
+app.use(cors());
+app.use(express.json());
+
+app.use('/health', healthRouter);
+app.use('/api/players', playersRouter);
+app.use('/api/compare', compareRouter);
+
+// Global error handler
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('[DiamondIQ API Error]', err.message);
+  res.status(500).json({ message: 'Internal server error' });
+});
+
+app.listen(PORT, () => {
+  console.log(`DiamondIQ API running at http://localhost:${PORT}`);
+});
