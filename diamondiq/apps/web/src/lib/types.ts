@@ -12,6 +12,18 @@ export interface PlayerSearchResult {
   pitchHand?: string;
 }
 
+export interface EvanBarreau {
+  id: "evan_barreau";
+  fullName: "Evan Barreau";
+  firstName: "Evan";
+  lastName: "Barreau";
+  primaryNumber: "50";
+  currentTeam: {id: 1; name: "The Goats"};
+  primaryPosition: {code: "RHP"; name: "Right-handed pitcher"; abbreviation: "RHP"};
+  batSide: "R";
+  pitchHand: "R";
+}
+
 export interface PlayerProfile {
   id: number;
   fullName: string;
