@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { StatGroup } from '../lib/types';
 
 interface Props {
@@ -28,10 +29,10 @@ export default function Header({ season, onSeasonChange, group, onGroupChange, o
     }`}>
       <div className="max-w-8xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
         {/* Wordmark */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
+        <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
           <DiamondIcon />
           <span className="text-lg font-bold tracking-tight text-ink">DiamondIQ</span>
-        </div>
+        </Link>
 
         {/* Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
