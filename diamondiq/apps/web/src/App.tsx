@@ -1,7 +1,7 @@
 //will now be just the router:
 
 import {useState} from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Header from './components/Header';
 import HomePage from './pages/HomePage';
@@ -14,6 +14,7 @@ import WatchlistPage from './pages/WatchlistPage';
 import type { StatGroup } from './lib/types';
 
 export default function App() {
+  const navigate = useNavigate()
   const [season, setSeason] = useState('2026')
   const [group, setGroup] = useState<StatGroup>('hitting')
 
