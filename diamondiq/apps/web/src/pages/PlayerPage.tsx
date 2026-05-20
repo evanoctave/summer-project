@@ -114,7 +114,7 @@ export default function PlayerPage({season, group} : {season: string, group: Sta
                                     <StatCard label="HR" value={hittingStats.homeRuns} />
                                     <StatCard label="RBI" value={hittingStats.rbi} />
                                     <StatCard label="K" value={hittingStats.strikeOuts} />
-                                    <StatCard label="G" value={hittingStats.gamesPlayed} />
+                                    <StatCard label="G" value={fmt(hittingStats.gamesPlayed)} />
                                     </>
                             )}
                             {pitchingStats && (
