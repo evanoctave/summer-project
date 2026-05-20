@@ -25,7 +25,7 @@ export default function App() {
         onSeasonChange={setSeason}
         group={group}
         onGroupChange={setGroup}
-        onSearchClick={() => {}}
+        onSearchClick={() => navigate('/')}
         />
         <Routes>
           <Route path="/" element={<HomePage />} />
