@@ -2,7 +2,9 @@
   "name": "diamondiq",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\" --names api,web --prefix-colors green,blue",
     "dev:api": "npm run dev --workspace=apps/api",
@@ -12,5 +14,8 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "react-router-dom": "^7.15.1"
   }
 }
