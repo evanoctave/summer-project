@@ -1,5 +1,10 @@
+import { useNavigate } from 'react-router-dom'
+import Hero from '../components/Hero'
+
 export default function HomePage() {
-    return <div>
-        This is the Home Page.
-    </div>
+    const navigate = useNavigate()
+        return (
+        <Hero
+            onPlayerSelect={(player) => navigate(`/player/${player.id}`)} />
+        )
 }
