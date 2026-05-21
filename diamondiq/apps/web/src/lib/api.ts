@@ -6,6 +6,7 @@ import type {
   PlayerAnalysis,
   CompareResponse,
   StatGroup,
+  LeadersResponse,
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
@@ -33,6 +34,8 @@ async function apiFetch<T>(path: string): Promise<T> {
 
   return res.json() as Promise<T>;
 }
+
+
 
 export async function searchPlayers(
   query: string
@@ -77,4 +80,12 @@ export async function comparePlayers(
   group: StatGroup
 ): Promise<CompareResponse> {
   return apiFetch(`/api/compare?playerA=${playerA}&playerB=${playerB}&season=${season}&group=${group}`);
+}
+
+export async function getLeaders(
+  group: StatGroup,
+  stat: string,
+  season: string
+): Promise<LeadersResponse> {
+  return apiFetch(`/api/leaders?group=${group}&stat=${encodeURIComponent(stat)}&season=${season}`);
 }

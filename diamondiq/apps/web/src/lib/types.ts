@@ -193,4 +193,20 @@ export interface CompareResponse {
   comparisonRows: ComparisonRow[];
 }
 
+export interface LeaderEntry {
+  rank: number;
+  playerId: number;
+  name: string;
+  team: string;
+  position: string;
+  value: string;
+}
+
+export interface LeadersResponse {
+  group: 'hitting' | 'pitching';
+  stat: string;
+  season: string;
+  leaders: LeaderEntry[];
+}
+
 export type StatGroup = 'hitting' | 'pitching';
