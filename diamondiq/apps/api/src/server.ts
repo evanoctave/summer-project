@@ -4,6 +4,7 @@ import cors from 'cors';
 import { healthRouter } from './routes/health';
 import { playersRouter } from './routes/players';
 import { compareRouter } from './routes/compare';
+import { leadersRouter } from './routes/leaders';
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;
@@ -13,6 +14,7 @@ app.use(express.json());
 
 app.use('/health', healthRouter);
 app.use('/api/players', playersRouter);
+app.use('/api/leaders', leadersRouter);
 app.use('/api/compare', compareRouter);
 
 // Global error handler
