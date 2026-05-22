@@ -46,3 +46,20 @@ export interface MlbStatsResponse {
 export interface MlbSearchResponse {
   people?: MlbPerson[];
 }
+
+export interface MlbTeamRecord {
+  team: {id: number, name: string; abbreviation?: string};
+  wins: number;
+  losses: number;
+  winningPercentage: number;
+  divisionRank: string;
+}
+
+export interface MlbDivisionStanding {
+  division: { id: number; name: string };
+  teamRecords: MlbTeamRecord[];
+}
+
+export interface MlbStandingsResponse {
+  records: MlbDivisionStanding[];
+}

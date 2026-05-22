@@ -5,6 +5,7 @@ import { healthRouter } from './routes/health';
 import { playersRouter } from './routes/players';
 import { compareRouter } from './routes/compare';
 import { leadersRouter } from './routes/leaders';
+import { standingsRouter } from './routes/standings';
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;
@@ -16,6 +17,7 @@ app.use('/health', healthRouter);
 app.use('/api/players', playersRouter);
 app.use('/api/leaders', leadersRouter);
 app.use('/api/compare', compareRouter);
+app.use('/api/standings', standingsRouter);
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
