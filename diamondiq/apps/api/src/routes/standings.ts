@@ -17,6 +17,15 @@ export interface TeamStanding {
     teamName: string;
 }
 
+const DIVISION_NAMES: Record<string, string> = {
+    200: 'American League West',
+    201: 'American League East',
+    202: 'American League Central',
+    203: 'National League West',
+    204: 'National League East',
+    205: 'National League Central',
+}
+
 export function normalizeStandings(data: MlbStandingsResponse): TeamStanding[] {
     const teams: TeamStanding[] = [];
     for (const record of data.records) {
@@ -26,7 +35,7 @@ export function normalizeStandings(data: MlbStandingsResponse): TeamStanding[] {
                 teamName: tr.team.name,
                 abbreviation: tr.team.abbreviation ?? '',
                 divisionId: record.division.id,
-                divisionName: record.division.name,
+                divisionName: DIVISION_NAMES[record.division.id] ?? record.division.name ?? 'Unknown',
                 wins: tr.wins,
                 losses: tr.losses,
                 pct: tr.winningPercentage,
