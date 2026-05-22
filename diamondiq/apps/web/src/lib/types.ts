@@ -210,3 +210,20 @@ export interface LeadersResponse {
 }
 
 export type StatGroup = 'hitting' | 'pitching';
+
+export interface TeamStanding {
+  teamId: number;
+  teamName: string;
+  abbreviation: string;
+  divisionId: number;
+  divisionName: string;
+  wins: number;
+  losses: number;
+  pct: string;
+  divisionRank: string;
+} 
+
+export interface StandingsResponse {
+  season: string;
+  teams: TeamStanding[];
+}

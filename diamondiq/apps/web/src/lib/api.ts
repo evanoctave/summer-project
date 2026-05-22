@@ -7,6 +7,8 @@ import type {
   CompareResponse,
   StatGroup,
   LeadersResponse,
+  StandingsResponse
+  TeamStanding
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
@@ -89,4 +91,9 @@ export async function getLeaders(
   const params = new URLSearchParams({ group, stat, season });
   if (division && division !== 'All MLB') params.set('division', division);
   return apiFetch(`/api/leaders?${params.toString()}`);
+}
+
+export async function getStandings(season:string):
+Promise<StandingsResponse> {
+  return apiFetch(`/api/standings?season=${encodeURIComponent(season)}`);
 }
