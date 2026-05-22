@@ -35,8 +35,6 @@ async function apiFetch<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-
-
 export async function searchPlayers(
   query: string
 ): Promise<{ query: string; results: PlayerSearchResult[] }> {
@@ -85,7 +83,10 @@ export async function comparePlayers(
 export async function getLeaders(
   group: StatGroup,
   stat: string,
-  season: string
+  season: string,
+  division?: string
 ): Promise<LeadersResponse> {
-  return apiFetch(`/api/leaders?group=${group}&stat=${encodeURIComponent(stat)}&season=${season}`);
+  const params = new URLSearchParams({ group, stat, season });
+  if (division && division !== 'All MLB') params.set('division', division);
+  return apiFetch(`/api/leaders?${params.toString()}`);
 }

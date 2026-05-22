@@ -31,7 +31,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/player/:playerId" element={<PlayerPage season={season} group={group} />} />
           <Route path="/compare" element={<ComparePage season={season} group={group} />} />
-          <Route path="/leaders" element={<LeadersPage />} />
+          <Route path="/leaders" element={<LeadersPage season={season} />} />
           <Route path="/teams/:teamId" element={<TeamRosterPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
         </Routes>
