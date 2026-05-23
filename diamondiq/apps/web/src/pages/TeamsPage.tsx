@@ -101,7 +101,7 @@ export default function TeamsPage({ season }: { season: string }) {
                   {divTeams.map((team) => (
                     <div
                       key={team.teamId}
-                      onClick={() => navigate(`/teams/${team.teamId}`)}
+                      onClick={() => navigate(`/teams/${team.teamId}`, { state: { teamName: team.teamName } })}
                       className="bg-canvas-card border border-border rounded-xl p-3 text-center cursor-pointer hover:bg-canvas-raised transition-colors duration-100"
                     >
                       <img

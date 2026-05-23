@@ -227,3 +227,18 @@ export interface StandingsResponse {
   season: string;
   teams: TeamStanding[];
 }
+
+export interface RosterPlayer {
+  playerId: number;
+  jerseyNumber: string;
+  name: string;
+  position: string;
+  positionAbbr: string;
+  status: string;
+}
+
+export interface RosterResponse {
+  teamId: number;
+  season: string;
+  players: RosterPlayer[];
+}

@@ -7,8 +7,9 @@ import type {
   CompareResponse,
   StatGroup,
   LeadersResponse,
-  StandingsResponse
-  TeamStanding
+  StandingsResponse,
+  TeamStanding,
+  RosterResponse,
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
@@ -96,4 +97,9 @@ export async function getLeaders(
 export async function getStandings(season:string):
 Promise<StandingsResponse> {
   return apiFetch(`/api/standings?season=${encodeURIComponent(season)}`);
+}
+
+export async function getRoster(teamId: number, season: string):
+Promise<RosterResponse> {
+  return apiFetch(`/api/teams/${teamId}/roster?season=${encodeURIComponent(season)}`);
 }

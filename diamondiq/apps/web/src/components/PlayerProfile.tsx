@@ -1,21 +1,34 @@
 import { PlayerProfile as IPlayerProfile } from '../lib/types';
 import { fmtDate } from '../lib/formatters';
+import { useState } from 'react';
 
 interface Props {
   profile: IPlayerProfile;
 }
 
-function Initials({ name }: { name: string }) {
-  const parts = name.trim().split(' ');
-  const initials = parts.length >= 2
-    ? `${parts[0][0]}${parts[parts.length - 1][0]}`
-    : name.slice(0, 2);
-  return (
-    <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center font-bold text-accent text-lg flex-shrink-0">
-      {initials.toUpperCase()}
-    </div>
-  );
-}
+function PlayerAvatar({ id, name}: { id: number; name: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  if (imgFailed) {
+    const parts = name.trim().split(' ');
+    const initials = parts.length >= 2 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : name.slice(0, 2);
+    return (
+      <div className="w-20 h-20 rounded-full 
+  bg-accent/10 flex items-center justify-center 
+  font-bold text-accent text-xl flex-shrink-0">
+          {initials.toUpperCase()}
+        </div>
+      );
+    }
+    return (
+      <img
+        src={`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${id}/headshot/67/current`}
+        alt={name}
+        className="w-20 h-20 rounded-full object-cover 
+  flex-shrink-0"
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
@@ -33,7 +46,7 @@ export default function PlayerProfile({ profile }: Props) {
   return (
     <div className="card p-6 mb-6">
       <div className="flex items-start gap-4">
-        <Initials name={profile.fullName} />
+        <PlayerAvatar id={profile.id} name={profile.fullName} />
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-ink">{profile.fullName}</h1>
