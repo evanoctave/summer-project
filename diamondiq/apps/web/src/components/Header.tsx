@@ -34,6 +34,11 @@ export default function Header({ season, onSeasonChange, group, onGroupChange, o
           <Link to="/leaders" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname === '/leaders' ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
             Leaders
           </Link>
+
+          <Link to="/watchlist" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname === '/watchlist' ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
+          Watchlist
+          </Link>
+
           <Link to="/teams" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname.startsWith('/teams') ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
             Teams
           </Link>

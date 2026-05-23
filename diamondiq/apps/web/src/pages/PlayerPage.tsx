@@ -18,9 +18,11 @@ import type {
     PlayerAnalysis,
     PlayerProfile as PlayerProfileType,
 } from '../lib/types'
+import { useWatchlist } from '../lib/useWatchlist'
 
 export default function PlayerPage({season, group} : {season: string, group: StatGroup}) {
     const {playerId} = useParams()
+    const { isWatched, toggle } = useWatchlist()
 
     const [profile, setProfile] = useState<PlayerProfileType | null>(null)
     const [stats, setStats] = useState<PlayerSeasonStats | null>(null)
@@ -101,7 +103,15 @@ export default function PlayerPage({season, group} : {season: string, group: Sta
                         </p>
                     </div>
 
-                    <PlayerProfile profile={profile} />
+                    <PlayerProfile 
+                    profile={profile}
+                     isWatched={isWatched(profile.id)}
+                     onToggleWatch={() => toggle({
+                        playerId: profile.id,
+                        name: profile.fullName,
+                        team: profile.currentTeam?.name ?? '-',
+                        position: profile.primaryPosition?.abbreviation ?? '-',
+                     })} />
 
                     {stats && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
