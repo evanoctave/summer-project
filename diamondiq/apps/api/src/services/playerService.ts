@@ -16,8 +16,17 @@ import {
   HittingGameLog,
   PitchingGameLog,
 } from '../types/player';
-import { parseNumber, parseAverage, formatAvgString, safeString } from '../utils/normalizeStats';
+import { parseNumber, parseAverage, formatAvgString, safeString, parseInnings, } from '../utils/normalizeStats';
 import { sortLogsByDateDesc } from '../utils/dateUtils';
+import {
+  calcISO,
+  calcBBPctHitting,
+  calcKPctHitting,
+  calcWOBA,
+  calcFIP,
+  calcKPctPitching,
+  calcBBPctPitching,
+} from '../utils/calcAdvancedMetrics';
 
 // ─── Fallback list (used when search API is unavailable) ────────────────────
 
@@ -163,26 +172,51 @@ export async function getPlayerGameLogs(
 // ─── Normalizers ─────────────────────────────────────────────────────────────
 
 function normalizeHittingStats(stat: Record<string, unknown>): HittingStats {
-  return {
-    gamesPlayed: parseNumber(stat.gamesPlayed),
-    atBats: parseNumber(stat.atBats),
-    runs: parseNumber(stat.runs),
-    hits: parseNumber(stat.hits),
-    doubles: parseNumber(stat.doubles),
-    triples: parseNumber(stat.triples),
-    homeRuns: parseNumber(stat.homeRuns),
-    rbi: parseNumber(stat.rbi),
-    baseOnBalls: parseNumber(stat.baseOnBalls),
-    strikeOuts: parseNumber(stat.strikeOuts),
-    stolenBases: parseNumber(stat.stolenBases),
-    avg: formatAvgString(stat.avg),
-    obp: formatAvgString(stat.obp),
-    slg: formatAvgString(stat.slg),
-    ops: formatAvgString(stat.ops),
-  };
-}
+    const atBats = parseNumber(stat.atBats);
+    const baseOnBalls = parseNumber(stat.baseOnBalls);
+    const strikeOuts = parseNumber(stat.strikeOuts);
+    const hits = parseNumber(stat.hits);
+    const doubles = parseNumber(stat.doubles);
+    const triples = parseNumber(stat.triples);
+    const homeRuns = parseNumber(stat.homeRuns);
+    const singles = hits - doubles - triples - homeRuns;
+    const slg = parseAverage(stat.slg);
+    const avg = parseAverage(stat.avg);
 
-function normalizePitchingStats(stat: Record<string, unknown>): PitchingStats {
+    return {
+      gamesPlayed: parseNumber(stat.gamesPlayed),
+      atBats,
+      runs: parseNumber(stat.runs),
+      hits,
+      doubles,
+      triples,
+      homeRuns,
+      rbi: parseNumber(stat.rbi),
+      baseOnBalls,
+      strikeOuts,
+      stolenBases: parseNumber(stat.stolenBases),
+      avg: formatAvgString(stat.avg),
+      obp: formatAvgString(stat.obp),
+      slg: formatAvgString(stat.slg),
+      ops: formatAvgString(stat.ops),
+      advancedMetrics: {
+        woba: calcWOBA(baseOnBalls, singles, doubles, triples,
+          homeRuns, atBats),
+          iso: calcISO(slg, avg),
+          kPct: calcKPctHitting(strikeOuts, atBats, baseOnBalls),
+          bbPct: calcBBPctHitting(baseOnBalls, atBats),
+      },
+    };
+  }
+
+function normalizePitchingStats(stat: Record<string, unknown>):
+PitchingStats {
+  const strikeOuts = parseNumber(stat.strikeOuts);
+  const baseOnBalls = parseNumber(stat.baseOnBalls);
+  const homeRuns = parseNumber(stat.homeRuns);
+  const hits = parseNumber(stat.hits);
+  const ipDecimal = parseInnings(stat.inningsPitched);
+
   return {
     gamesPlayed: parseNumber(stat.gamesPlayed),
     gamesStarted: parseNumber(stat.gamesStarted),
@@ -190,10 +224,16 @@ function normalizePitchingStats(stat: Record<string, unknown>): PitchingStats {
     losses: parseNumber(stat.losses),
     era: safeString(stat.era, '0.00'),
     inningsPitched: safeString(stat.inningsPitched, '0.0'),
-    strikeOuts: parseNumber(stat.strikeOuts),
-    baseOnBalls: parseNumber(stat.baseOnBalls),
+    strikeOuts,
+    baseOnBalls,
+    homeRuns,
     whip: safeString(stat.whip, '0.00'),
     avg: formatAvgString(stat.avg),
+    advancedMetrics: {
+      kPct: calcKPctPitching(strikeOuts, ipDecimal, hits, baseOnBalls),
+      bbPct: calcBBPctPitching(baseOnBalls, ipDecimal, hits),
+      fip: calcFIP(homeRuns, baseOnBalls, strikeOuts, ipDecimal),
+    },
   };
 }
 
@@ -242,16 +282,23 @@ function normalizePitchingGameLog(split: MlbStatSplit): PitchingGameLog {
 
 function emptyHittingStats(): HittingStats {
   return {
-    gamesPlayed: 0, atBats: 0, runs: 0, hits: 0, doubles: 0, triples: 0,
-    homeRuns: 0, rbi: 0, baseOnBalls: 0, strikeOuts: 0, stolenBases: 0,
+    gamesPlayed: 0, atBats: 0, runs: 0, hits: 0, doubles: 0,
+    triples: 0,
+    homeRuns: 0, rbi: 0, baseOnBalls: 0, strikeOuts: 0,
+    stolenBases: 0,
     avg: '.000', obp: '.000', slg: '.000', ops: '.000',
+    advancedMetrics: { woba: null, iso: null, kPct: null, bbPct: null },
   };
 }
 
-function emptyPitchingStats(): PitchingStats {
+function emptyPitchingStats():
+PitchingStats {
   return {
     gamesPlayed: 0, gamesStarted: 0, wins: 0, losses: 0,
-    era: '0.00', inningsPitched: '0.0', strikeOuts: 0,
-    baseOnBalls: 0, whip: '0.00', avg: '.000',
+    era: '0.00', inningsPitched: '0.0',
+    strikeOuts: 0, 
+    baseOnBalls: 0, homeRuns: 0, whip: '0.00',
+    avg: '.000',
+    advancedMetrics: { kPct: null, bbPct: null, fip: null },
   };
 }
