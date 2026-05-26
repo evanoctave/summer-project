@@ -56,6 +56,8 @@ export interface HittingStats {
   obp: string;
   slg: string;
   ops: string;
+  advancedMetrics:
+  AdvancedHittingMetrics;
 }
 
 export interface PitchingStats {
@@ -67,8 +69,24 @@ export interface PitchingStats {
   inningsPitched: string;
   strikeOuts: number;
   baseOnBalls: number;
+  homeRuns: number;
   whip: string;
   avg: string;
+  advancedMetrics:
+  AdvancedPitchingMetrics;
+}
+
+export interface AdvancedHittingMetrics {
+  woba: number | null;
+  iso: number | null;
+  kPct: number | null;
+  bbPct: number | null;
+}
+
+export interface AdvancedPitchingMetrics {
+  kPct: number | null;
+  bbPct: number | null;
+  fip: number | null;
 }
 
 export interface PlayerSeasonStats {
