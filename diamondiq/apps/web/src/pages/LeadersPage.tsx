@@ -73,7 +73,11 @@ export default function LeadersPage({ season }: { season: string }) {
 
       <div className="card p-6">
         {/* Tabs + stat pills */}
-        <div className="flex items-end justify-between border-b border-border mb-4">
+        <div className="flex 
+  flex-col sm:flex-row 
+  sm:items-end 
+  sm:justify-between border-b 
+  border-border mb-4">
           <div className="flex">
             {(['hitting', 'pitching'] as StatGroup[]).map((g) => (
               <button key={g} onClick={() => handleGroupChange(g)} className={tabClass(g)}>
@@ -81,7 +85,7 @@ export default function LeadersPage({ season }: { season: string }) {
               </button>
             ))}
           </div>
-          <div className="flex gap-2 pb-3">
+          <div className="flex gap-2 py-3 flex-wrap">
             {statOptions.map((s) => (
               <button key={s.value} onClick={() => setStat(s.value)} className={pillClass(s.value)}>
                 {s.label}
