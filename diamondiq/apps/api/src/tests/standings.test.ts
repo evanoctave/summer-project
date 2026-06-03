@@ -27,12 +27,12 @@ const mockData = {
 
 describe('normalizeStandings', () => {
     it('flattens division records into a team list', () => {
-        const result = normalizeStandings(mockData);
+        const result = normalizeStandings(mockData as any);
         expect(result).toHaveLength(2);
     });
 
     it('maps all team fields correctly', () => {
-        const [nyy] = normalizeStandings(mockData);
+        const [nyy] = normalizeStandings(mockData as any);
         expect(nyy.teamId).toBe(147);
         expect(nyy.teamName).toBe('New York Yankees');
         expect(nyy.abbreviation).toBe('NYY');

@@ -1,4 +1,4 @@
-//will now be just the router:
+// will now be just the router:
 
 import {useState} from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
@@ -28,6 +28,7 @@ export default function App() {
         onSearchClick={() => navigate('/')}
         />
         <Routes>
+          <Route path="/teams" element={<TeamsPage season={season} />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/player/:playerId" element={<PlayerPage season={season} group={group} />} />
           <Route path="/compare" element={<ComparePage season={season} group={group} />} />
