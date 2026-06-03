@@ -5,8 +5,9 @@ import StatCard from '../components/StatCard'
 import TrendChart from '../components/TrendChart'
 import GameLogTable from '../components/GameLogTable'
 import HotColdPanel from '../components/HotColdPanel'
-import LoadingState, { SkeletonProfile, SkeletonCard } from '../components/LoadingState';
+import LoadingState, { SkeletonProfile, SkeletonCard } from '../components/LoadingState'
 import ErrorState from '../components/ErrorState'
+import AdvancedMetricsPanel from '../components/AdvancedMetricsPanel'
 import * as api from '../lib/api'
 import { fmt } from '../lib/formatters'
 import type {
@@ -140,6 +141,11 @@ export default function PlayerPage({season, group} : {season: string, group: Sta
                                     </>
                             )}
                         </div>
+                    )}
+
+                    {stats && (
+                        <AdvancedMetricsPanel stats={stats.stats}
+                        group={group} />
                     )}
 
                     {analysis && (
