@@ -97,7 +97,7 @@ export default function TeamsPage({ season }: { season: string }) {
                 <div className="text-2xs uppercase tracking-widest text-ink-muted font-semibold mb-3">
                   {DIVISION_LABELS[name] ?? name}
                 </div>
-                <div className="grid grid-cols-5 gap-3">
+                <div className="grid grid-cols-3 sm: grid-cols-5 gap-3">
                   {divTeams.map((team) => (
                     <div
                       key={team.teamId}
