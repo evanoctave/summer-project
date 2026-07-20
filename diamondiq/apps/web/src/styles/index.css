@@ -14,7 +14,12 @@
   }
 
   body {
-    background-color: #F7F8F5;
+    /* Green wash fading into the flat canvas — the page has a top, so long
+       scrolls still land somewhere calm. */
+    background-color: #E7EDE6;
+    background-image: linear-gradient(180deg, #CFE2D6 0%, #E7EDE6 620px);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: #0C1013;
     font-family: 'Barlow', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.6;
@@ -37,9 +42,9 @@
   }
 
   ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: #ECEFE8; }
-  ::-webkit-scrollbar-thumb { background: #BEC4B9; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #98A093; }
+  ::-webkit-scrollbar-track { background: #D8E2D7; }
+  ::-webkit-scrollbar-thumb { background: #7FA491; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #005C3A; }
 }
 
 @layer components {
@@ -85,7 +90,7 @@
 
   /* Section heading — scoreboard voice, used above every panel group */
   .eyebrow {
-    @apply font-display text-2xs font-bold uppercase tracking-[0.18em] text-ink-muted;
+    @apply font-display text-2xs font-bold uppercase tracking-[0.18em] text-accent;
   }
 }
 
