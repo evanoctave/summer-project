@@ -41,11 +41,10 @@ export default function GameLogTable({ logs, group }: Props) {
   }
 
   return (
-    <div className="card mt-6 overflow-hidden">
+    <div className="card overflow-hidden">
       <div className="px-5 py-4 border-b border-border">
-        <h3 className="text-sm font-semibold text-ink">
-          Recent Game Log
-          <span className="ml-2 text-ink-muted font-normal">— {group === 'hitting' ? 'Hitting' : 'Pitching'}</span>
+        <h3 className="eyebrow">
+          Recent Game Log · {group === 'hitting' ? 'Hitting' : 'Pitching'}
         </h3>
       </div>
       <div className="overflow-x-auto">

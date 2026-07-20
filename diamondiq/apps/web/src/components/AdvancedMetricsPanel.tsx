@@ -95,13 +95,14 @@ export default function AdvancedMetricsPanel({ stats, group }: Props) {
   const selectedDef = metrics.find(m => m.id === selectedMetric) ?? null;
 
   return (
-    <div className="mb-8">
+    <div>
       <button
         onClick={handleToggle}
+        aria-expanded={isOpen}
         className="flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-ink transition-colors mb-3"
       >
         Advanced Metrics
-        <span className="text-xs opacity-60">{isOpen ? '▴' : '▾'}</span>
+        <span className={`text-xs opacity-60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
       </button>
 
       {isOpen && (

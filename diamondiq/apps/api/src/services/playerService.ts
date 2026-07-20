@@ -49,7 +49,11 @@ const FALLBACK_PLAYERS: PlayerSearchResult[] = [
 
 export async function searchPlayers(query: string): Promise<PlayerSearchResult[]> {
   try {
-    const data = await fetchFromMlb<MlbSearchResponse>('/people/search', { names: query });
+    // /people/search omits currentTeam unless asked to hydrate it.
+    const data = await fetchFromMlb<MlbSearchResponse>('/people/search', {
+      names: query,
+      hydrate: 'currentTeam',
+    });
     if (data.people && data.people.length > 0) {
       return data.people.map(normalizePerson);
     }

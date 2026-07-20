@@ -36,12 +36,19 @@ export default function SearchBar({
   const containerRef = useRef<HTMLDivElement>(null);
   const internalRef = useRef<HTMLInputElement>(null);
   const inputRef = externalRef ?? internalRef;
+  // Picking a player writes their name into the input, which would otherwise
+  // re-run the search and pop the dropdown straight back open.
+  const justSelected = useRef(false);
   const debouncedQuery = useDebounce(query, 320);
 
   useEffect(() => {
     if (debouncedQuery.length < 2) {
       setResults([]);
       setIsOpen(false);
+      return;
+    }
+    if (justSelected.current) {
+      justSelected.current = false;
       return;
     }
     let cancelled = false;
@@ -69,12 +76,14 @@ export default function SearchBar({
   }, []);
 
   const handleSelect = useCallback((player: PlayerSearchResult) => {
+    justSelected.current = true;
     setQuery(player.fullName);
     setIsOpen(false);
     onPlayerSelect(player);
   }, [onPlayerSelect]);
 
   const handleInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    justSelected.current = false;
     setQuery(e.target.value);
   }, []);
 

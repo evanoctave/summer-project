@@ -42,10 +42,12 @@ export default {
           bg: '#FEF2F2',
           text: '#B42318',
         },
+        // Worst rung of the performance scale — a deeper red than `cold`,
+        // so the whole Hot→Ice Cold ramp stays on one green→red axis.
         icecold: {
-          DEFAULT: '#7C3AED',
-          bg: '#F5F3FF',
-          text: '#7C3AED',
+          DEFAULT: '#7F1D1D',
+          bg: '#FEE4E2',
+          text: '#7F1D1D',
         },
       },
       fontFamily: {

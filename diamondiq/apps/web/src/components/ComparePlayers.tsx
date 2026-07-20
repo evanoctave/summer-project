@@ -46,14 +46,6 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
   return (
     <section className="mt-8" id="compare">
       <div className="card overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-border">
-          <h2 className="text-base font-bold tracking-tight text-ink">Compare Players</h2>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Select two players to compare their {season} {group} stats side-by-side.
-          </p>
-        </div>
-
         {/* Search row */}
         <div className="p-6 border-b border-border">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
@@ -65,9 +57,6 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
                 placeholder="Search player A…"
                 compact
               />
-              {playerA && (
-                <p className="mt-1.5 text-xs text-accent font-medium truncate">{playerA.fullName}</p>
-              )}
             </div>
             <div>
               <label className="stat-label block mb-2">Player B</label>
@@ -77,9 +66,6 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
                 placeholder="Search player B…"
                 compact
               />
-              {playerB && (
-                <p className="mt-1.5 text-xs text-accent font-medium truncate">{playerB.fullName}</p>
-              )}
             </div>
           </div>
           <button

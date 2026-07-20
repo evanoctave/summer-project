@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { TrendingUp, BarChart3, ArrowUpRight } from 'lucide-react';
 import SearchBar from './SearchBar';
 import { PlayerSearchResult } from '../lib/types';
+import { teamColor } from '../lib/teamColors';
 
 interface Props {
   onPlayerSelect: (player: PlayerSearchResult) => void;
@@ -43,8 +44,9 @@ export default function Hero({ onPlayerSelect, selectedPlayerId }: Props) {
           </span>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold leading-[1.02] tracking-[-0.03em] text-ink mb-5">
-            Understand player trends before the box score does.
+          <h1 className="font-display font-extrabold uppercase text-ink mb-5
+                         text-[44px] sm:text-[60px] lg:text-[72px] leading-[0.92] tracking-[-0.01em]">
+            Read the form<br />before the<br />box score does.
           </h1>
 
           {/* Sub */}
@@ -107,58 +109,68 @@ export default function Hero({ onPlayerSelect, selectedPlayerId }: Props) {
   );
 }
 
+/**
+ * A miniature of the real player banner, so the landing page promises exactly
+ * the artifact the product delivers. Illustrative figures, not live data.
+ */
 function PreviewCard() {
-  return (
-    <div className="relative">
-      {/* Decorative ring */}
-      <div className="absolute -inset-4 rounded-3xl bg-accent/4" />
+  const team = teamColor(119); // Dodgers
 
-      <div className="relative bg-white rounded-3xl border border-border shadow-card p-7 flex flex-col gap-5">
-        {/* Player row */}
+  return (
+    <div className="rounded-3xl overflow-hidden shadow-card" style={{ backgroundColor: team.dark }}>
+      <div className="h-1.5 w-full" style={{ backgroundColor: team.bright }} />
+
+      <div className="p-7 flex flex-col gap-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center font-bold text-accent text-sm">
-            SO
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-ink">Shohei Ohtani</p>
-            <p className="text-xs text-ink-muted">Los Angeles Dodgers · DH</p>
-          </div>
-          <span className="ml-auto text-xs font-semibold text-hot-DEFAULT bg-hot-bg px-2.5 py-1 rounded-full">
-            Hot
+          <span
+            className="font-display text-2xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded"
+            style={{ backgroundColor: team.bright, color: team.dark }}
+          >
+            LAD
+          </span>
+          <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-white/55">
+            Los Angeles Dodgers · DH
           </span>
         </div>
 
-        {/* Score */}
-        <div className="flex items-end gap-3 px-1">
-          <div>
-            <p className="text-2xs uppercase tracking-widest text-ink-muted mb-1">Recent Form Score</p>
-            <p className="text-5xl font-bold tracking-tight text-ink">86</p>
+        <h2 className="font-display text-[40px] font-extrabold uppercase text-white leading-[0.9]">
+          Shohei Ohtani
+        </h2>
+
+        <div className="flex items-end justify-between gap-4 pt-5 border-t border-white/10">
+          <div className="flex items-end gap-3">
+            {[
+              { label: 'AVG', value: '.312' },
+              { label: 'OBP', value: '.402' },
+              { label: 'SLG', value: '.602' },
+            ].map((s, i) => (
+              <div key={s.label} className="flex items-end gap-3">
+                {i > 0 && <span className="font-display text-3xl font-light text-white/20 leading-none pb-0.5">/</span>}
+                <div>
+                  <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-0.5">{s.label}</p>
+                  <p className="font-display text-[32px] font-extrabold text-white leading-none">{s.value}</p>
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="pb-1 flex-1">
-            <MiniSparkline />
+
+          <div className="text-right flex-shrink-0">
+            <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-0.5">Form</p>
+            <p className="font-display text-[32px] font-extrabold leading-none" style={{ color: '#4ADE80' }}>86</p>
           </div>
         </div>
 
-        {/* Stats row */}
-        <div className="grid grid-cols-3 gap-3 pt-1 border-t border-border">
-          {[
-            { label: 'AVG', value: '.312' },
-            { label: 'OPS', value: '1.004' },
-            { label: 'HR', value: '14' },
-          ].map(({ label, value }) => (
-            <div key={label} className="text-center">
-              <p className="text-2xs uppercase tracking-widest text-ink-muted">{label}</p>
-              <p className="text-lg font-bold tracking-tight text-ink font-mono">{value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Summary */}
-        <div className="rounded-xl bg-canvas p-3">
-          <p className="text-xs text-ink-secondary leading-snug">
-            Strong contact and power production across the recent sample. OPS trending upward over last 10 games.
+        <div>
+          <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-2">
+            Last 10 games
           </p>
+          <MiniSparkline />
         </div>
+
+        <p className="text-xs text-white/60 leading-relaxed border-t border-white/10 pt-4">
+          Strong contact and power production across the recent sample.
+          OPS trending upward over the last 10 games.
+        </p>
       </div>
     </div>
   );
@@ -182,7 +194,7 @@ function MiniSparkline() {
       <polyline
         points={coords.join(' ')}
         fill="none"
-        stroke="#005C3A"
+        stroke="#4ADE80"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -190,7 +202,7 @@ function MiniSparkline() {
       {/* Last dot */}
       {(() => {
         const last = coords[coords.length - 1].split(',');
-        return <circle cx={last[0]} cy={last[1]} r="3" fill="#005C3A" />;
+        return <circle cx={last[0]} cy={last[1]} r="3" fill="#4ADE80" />;
       })()}
     </svg>
   );
