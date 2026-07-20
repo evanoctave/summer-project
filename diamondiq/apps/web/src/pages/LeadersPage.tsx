@@ -64,11 +64,11 @@ export default function LeadersPage({ season }: { season: string }) {
 
   return (
     <div className="max-w-8xl mx-auto px-5 sm:px-8 py-10">
-      <div className="mb-6">
-        <h1 className="text-4xl font-bold text-ink" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+      <div className="mb-6 animate-rise">
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase text-ink leading-none">
           League Leaders
         </h1>
-        <p className="text-sm text-ink-muted mt-1">{season} Season · Top 20</p>
+        <p className="text-sm text-ink-muted mt-2">{season} season · top 20 qualified</p>
       </div>
 
       <div className="card p-6">
@@ -121,7 +121,7 @@ export default function LeadersPage({ season }: { season: string }) {
             <tbody>
               {leaders.map((entry) => (
                 <tr key={entry.playerId} onClick={() => navigate(`/player/${entry.playerId}`)} className="border-b border-border/50 cursor-pointer hover:bg-canvas-raised transition-colors duration-100">
-                  <td className="py-3 px-3 text-xs font-bold text-border-strong">{entry.rank}</td>
+                  <td className="py-3 px-3 font-display text-base font-bold text-ink-muted tabular-nums">{entry.rank}</td>
                   <td className="py-3 px-3">
                     <div className="flex items-center gap-3">
                       <img
@@ -136,7 +136,7 @@ export default function LeadersPage({ season }: { season: string }) {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-right font-bold text-accent text-xl" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
+                  <td className="py-3 px-3 text-right font-display font-bold text-accent text-2xl tabular-nums">
                     {entry.value}
                   </td>
                 </tr>

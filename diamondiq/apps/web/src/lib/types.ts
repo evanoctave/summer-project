@@ -99,6 +99,7 @@ export interface PlayerSeasonStats {
 export interface HittingGameLog {
   date: string;
   opponent: string;
+  opponentId?: number;
   isHome: boolean;
   stats: {
     atBats: number;
@@ -116,6 +117,7 @@ export interface HittingGameLog {
 export interface PitchingGameLog {
   date: string;
   opponent: string;
+  opponentId?: number;
   isHome: boolean;
   stats: {
     inningsPitched: string;

@@ -1,7 +1,7 @@
-import {useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import PlayerProfile from '../components/PlayerProfile'
-import StatCard from '../components/StatCard'
+import PlayerBanner, { SlashStat } from '../components/PlayerBanner'
+import StatStrip, { StripStat } from '../components/StatStrip'
 import TrendChart from '../components/TrendChart'
 import GameLogTable from '../components/GameLogTable'
 import HotColdPanel from '../components/HotColdPanel'
@@ -10,6 +10,7 @@ import ErrorState from '../components/ErrorState'
 import AdvancedMetricsPanel from '../components/AdvancedMetricsPanel'
 import * as api from '../lib/api'
 import { fmt } from '../lib/formatters'
+import { teamColor } from '../lib/teamColors'
 import type {
     PlayerSeasonStats,
     HittingStats,
@@ -21,8 +22,8 @@ import type {
 } from '../lib/types'
 import { useWatchlist } from '../lib/useWatchlist'
 
-export default function PlayerPage({season, group} : {season: string, group: StatGroup}) {
-    const {playerId} = useParams()
+export default function PlayerPage({ season, group }: { season: string, group: StatGroup }) {
+    const { playerId } = useParams()
     const { isWatched, toggle } = useWatchlist()
 
     const [profile, setProfile] = useState<PlayerProfileType | null>(null)
@@ -65,22 +66,61 @@ export default function PlayerPage({season, group} : {season: string, group: Sta
                 loadPlayerData(numericPlayerId, season, group as StatGroup)
             }
         }
-    }, [playerId, season, group])
+    }, [playerId, season, group, loadPlayerData])
 
     const hittingStats = stats?.group === 'hitting' ? (stats.stats as HittingStats) : null
     const pitchingStats = stats?.group === 'pitching' ? (stats.stats as PitchingStats) : null
-    
+
+    // The slash line keeps baseball's own convention: three rate stats, one unit.
+    const slash: SlashStat[] = hittingStats
+        ? [
+            { label: 'AVG', value: fmt(hittingStats.avg, '—') },
+            { label: 'OBP', value: fmt(hittingStats.obp, '—') },
+            { label: 'SLG', value: fmt(hittingStats.slg, '—') },
+        ]
+        : pitchingStats
+            ? [
+                { label: 'ERA', value: fmt(pitchingStats.era, '—') },
+                { label: 'WHIP', value: fmt(pitchingStats.whip, '—') },
+                { label: 'IP', value: fmt(pitchingStats.inningsPitched, '—') },
+            ]
+            : []
+
+    const strip: StripStat[] = hittingStats
+        ? [
+            { label: 'OPS', value: fmt(hittingStats.ops, '—') },
+            { label: 'G', value: hittingStats.gamesPlayed },
+            { label: 'H', value: hittingStats.hits },
+            { label: 'HR', value: hittingStats.homeRuns },
+            { label: 'RBI', value: hittingStats.rbi },
+            { label: 'SB', value: hittingStats.stolenBases },
+        ]
+        : pitchingStats
+            ? [
+                { label: 'W-L', value: `${pitchingStats.wins}-${pitchingStats.losses}` },
+                { label: 'G', value: pitchingStats.gamesPlayed },
+                { label: 'GS', value: pitchingStats.gamesStarted },
+                { label: 'K', value: pitchingStats.strikeOuts },
+                { label: 'BB', value: pitchingStats.baseOnBalls },
+                { label: 'OPP AVG', value: fmt(pitchingStats.avg, '—') },
+            ]
+            : []
+
+    // The chart takes the team's *dark* color, not its bright one: several teams
+    // are red, and red already means "cold / bad" everywhere else in the app.
+    const accent = teamColor(profile?.currentTeam?.id).dark
+
     return (
-        <div className="max-w-8xl mx-auto px-5 sm:px-8 py-10">
+        <div className="max-w-8xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
 
             {isLoading && (
                 <>
                     <SkeletonProfile />
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-6">
-                        {[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}
-                        </div>
-                        <LoadingState message="Loading player data..." />
-                        </>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 mb-6">
+                        {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
+                    </div>
+                    <LoadingState message="Loading player data..." />
+                </>
             )}
 
             {!isLoading && error && (
@@ -92,72 +132,56 @@ export default function PlayerPage({season, group} : {season: string, group: Sta
                             loadPlayerData(numericPlayerId, season, group as StatGroup)
                         }
                     }}
-                    />
+                />
             )}
 
             {!isLoading && !error && profile && (
-                <>
-                    <div className="flex items-center justify-between mb-4">
-                        <p className="text-sm font-semibold text-ink-secondary">
-                            {season} Season -{' '}
-                            <span className="text-ink">{group === 'hitting' ? 'Hitting' : 'Pitching'}</span>
-                        </p>
+                <div className="flex flex-col gap-5">
+                    <PlayerBanner
+                        profile={profile}
+                        slash={slash}
+                        analysis={analysis}
+                        isWatched={isWatched(profile.id)}
+                        onToggleWatch={() => toggle({
+                            playerId: profile.id,
+                            name: profile.fullName,
+                            team: profile.currentTeam?.name ?? '—',
+                            position: profile.primaryPosition?.abbreviation ?? '—',
+                        })}
+                    />
+
+                    <div className="flex items-center gap-3">
+                        <span className="eyebrow">
+                            {season} {group === 'hitting' ? 'Hitting' : 'Pitching'}
+                        </span>
+                        <span className="h-px flex-1 bg-border" />
                     </div>
 
-                    <PlayerProfile 
-                    profile={profile}
-                     isWatched={isWatched(profile.id)}
-                     onToggleWatch={() => toggle({
-                        playerId: profile.id,
-                        name: profile.fullName,
-                        team: profile.currentTeam?.name ?? '-',
-                        position: profile.primaryPosition?.abbreviation ?? '-',
-                     })} />
+                    {strip.length > 0 && <StatStrip stats={strip} />}
 
                     {stats && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
-                            {hittingStats && (
-                                <>
-                                    <StatCard label="AVG" value={fmt(hittingStats.avg)} highlight />
-                                    <StatCard label="OBP" value={fmt(hittingStats.obp)} highlight />
-                                    <StatCard label="SLG" value={fmt(hittingStats.slg)} highlight />
-                                    <StatCard label="OPS" value={fmt(hittingStats.ops)} />
-                                    <StatCard label="HR" value={hittingStats.homeRuns} />
-                                    <StatCard label="RBI" value={hittingStats.rbi} />
-                                    <StatCard label="K" value={hittingStats.strikeOuts} />
-                                    <StatCard label="G" value={fmt(hittingStats.gamesPlayed)} />
-                                    </>
-                            )}
-                            {pitchingStats && (
-                                <>
-                                    <StatCard label="ERA" value={fmt(pitchingStats.era)} highlight />
-                                    <StatCard label="WHIP" value={fmt(pitchingStats.whip)} highlight />
-                                    <StatCard label="W-L" value={`${pitchingStats.wins}-${pitchingStats.losses}`} />
-                                    <StatCard label="IP" value={fmt(pitchingStats.inningsPitched)} />
-                                    <StatCard label="OPP AVG" value={fmt(pitchingStats.avg)} />
-                                    <StatCard label="K" value={pitchingStats.strikeOuts} highlight />
-                                    <StatCard label="BB" value={pitchingStats.baseOnBalls} />
-                                    <StatCard label="G" value={pitchingStats.gamesPlayed} />
-                                    </>
-                            )}
+                        <div className="animate-rise" style={{ animationDelay: '140ms' }}>
+                            <AdvancedMetricsPanel stats={stats.stats} group={group} />
                         </div>
-                    )}
-
-                    {stats && (
-                        <AdvancedMetricsPanel stats={stats.stats}
-                        group={group} />
                     )}
 
                     {analysis && (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div
+                            className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-rise"
+                            style={{ animationDelay: '200ms' }}
+                        >
                             <HotColdPanel analysis={analysis} />
-                            <TrendChart data={analysis.chartData} group={group} />
+                            <TrendChart data={analysis.chartData} group={group} accent={accent} />
                         </div>
                     )}
 
-                    {gameLogs && <GameLogTable logs={gameLogs} group={group} />}
-                    </>
+                    {gameLogs && (
+                        <div className="animate-rise" style={{ animationDelay: '260ms' }}>
+                            <GameLogTable logs={gameLogs} group={group} />
+                        </div>
+                    )}
+                </div>
             )}
         </div>
     )
-    }
+}

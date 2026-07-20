@@ -66,11 +66,11 @@ export default function TeamsPage({ season }: { season: string }) {
 
   return (
     <div className="max-w-8xl mx-auto px-5 sm:px-8 py-10">
-      <div className="mb-6">
-        <h1 className="text-4xl font-bold text-ink" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-          Teams
+      <div className="mb-6 animate-rise">
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase text-ink leading-none">
+          Standings
         </h1>
-        <p className="text-sm text-ink-muted mt-1">{season} Season</p>
+        <p className="text-sm text-ink-muted mt-2">{season} season · pick a club to see its roster</p>
       </div>
 
       {isLoading && <LoadingState message="Loading standings..." />}
@@ -97,11 +97,11 @@ export default function TeamsPage({ season }: { season: string }) {
                 <div className="text-2xs uppercase tracking-widest text-ink-muted font-semibold mb-3">
                   {DIVISION_LABELS[name] ?? name}
                 </div>
-                <div className="grid grid-cols-3 sm: grid-cols-5 gap-3">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
                   {divTeams.map((team) => (
                     <div
                       key={team.teamId}
-                      onClick={() => navigate(`/teams/${team.teamId}`, { state: { teamName: team.teamName } })}
+                      onClick={() => navigate(`/teams/${team.teamId}`)}
                       className="bg-canvas-card border border-border rounded-xl p-3 text-center cursor-pointer hover:bg-canvas-raised transition-colors duration-100"
                     >
                       <img

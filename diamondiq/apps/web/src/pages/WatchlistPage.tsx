@@ -1,69 +1,67 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Star } from 'lucide-react';
 import { useWatchlist } from '../lib/useWatchlist';
 
-const LOGO_URL = (team: string) => `https://www.mlbstatic.com/team-logos/team-cap-on-light/${team}.svg`;
-
 export default function WatchlistPage() {
-    const navigate = useNavigate();
-    const { watchlist, toggle } = useWatchlist();
+  const navigate = useNavigate();
+  const { watchlist, toggle } = useWatchlist();
 
-    if (watchlist.length === 0) {
-        return (
-             <div className="max-w-4xl mx-auto px-5 sm:px-8 
-  py-10 text-center">
-          <p className="text-4xl mb-3">☆</p>
-          <h1 className="text-xl font-bold text-ink 
-  mb-2">No players saved</h1>
-          <p className="text-sm text-ink-muted">Star any
-   player on their profile page to add them here.</p>
+  return (
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
+      <div className="mb-6 animate-rise">
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase text-ink leading-none">
+          Watchlist
+        </h1>
+        <p className="text-sm text-ink-muted mt-2">
+          {watchlist.length === 0
+            ? 'Players you star are saved here on this device.'
+            : `${watchlist.length} player${watchlist.length === 1 ? '' : 's'} saved on this device`}
+        </p>
+      </div>
+
+      {watchlist.length === 0 ? (
+        <div className="card p-10 text-center animate-rise">
+          <Star size={28} className="mx-auto text-border-strong mb-4" strokeWidth={1.5} />
+          <p className="text-sm text-ink-secondary mb-5">
+            Star a player on their profile to keep their form a click away.
+          </p>
+          <Link to="/" className="btn-primary">Find a player</Link>
         </div>
-        );
-    }
-
-    return (
-      <div className="max-w-4xl mx-auto px-5 sm:px-8
-  py-10">
-        <div className="mb-6">
-          <h1 className="text-4xl font-bold text-ink"
-  style={{ fontFamily: "'Barlow Condensed', sans-serif"
-  }}>
-            Watchlist
-          </h1>
-          <p className="text-sm text-ink-muted
-  mt-1">{watchlist.length} player{watchlist.length !== 1
-   ? 's' : ''}</p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2
-  gap-3">
-          {watchlist.map((player) => (
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {watchlist.map((player, i) => (
             <div
               key={player.playerId}
-              className="card p-4 flex items-center
-  gap-3 cursor-pointer hover:bg-canvas-raised
-  transition-colors"
-              onClick={() =>
-  navigate(`/player/${player.playerId}`)}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate(`/player/${player.playerId}`)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`/player/${player.playerId}`);
+                }
+              }}
+              className="card p-4 flex items-center gap-3 cursor-pointer transition-all duration-150
+                         hover:shadow-card-hover hover:-translate-y-0.5 animate-rise"
+              style={{ animationDelay: `${i * 40}ms` }}
             >
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-ink 
-  truncate">{player.name}</p>
-                <p className="text-sm 
-  text-ink-secondary">{player.team} ·
-  {player.position}</p>
+                <p className="font-semibold text-ink truncate">{player.name}</p>
+                <p className="text-sm text-ink-secondary truncate">
+                  {player.team} · {player.position}
+                </p>
               </div>
               <button
-                onClick={(e) => { e.stopPropagation();
-  toggle(player); }}
-                aria-label="Remove from watchlist"
-                className="text-xl text-amber-400
-  hover:text-ink-muted transition-colors flex-shrink-0"
+                onClick={(e) => { e.stopPropagation(); toggle(player); }}
+                aria-label={`Remove ${player.name} from watchlist`}
+                className="flex-shrink-0 p-1.5 rounded-full text-amber-400 hover:text-ink-muted transition-colors"
               >
-                ★
+                <Star size={18} fill="currentColor" strokeWidth={0} />
               </button>
             </div>
           ))}
         </div>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
+}

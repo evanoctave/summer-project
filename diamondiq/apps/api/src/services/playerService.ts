@@ -49,7 +49,11 @@ const FALLBACK_PLAYERS: PlayerSearchResult[] = [
 
 export async function searchPlayers(query: string): Promise<PlayerSearchResult[]> {
   try {
-    const data = await fetchFromMlb<MlbSearchResponse>('/people/search', { names: query });
+    // /people/search omits currentTeam unless asked to hydrate it.
+    const data = await fetchFromMlb<MlbSearchResponse>('/people/search', {
+      names: query,
+      hydrate: 'currentTeam',
+    });
     if (data.people && data.people.length > 0) {
       return data.people.map(normalizePerson);
     }
@@ -78,7 +82,7 @@ function normalizePerson(p: MlbPerson): PlayerSearchResult {
   };
 }
 
-// ─── Profile ─────────────────────────────────────────────────────────────────
+// ─── Profile
 
 export async function getPlayerProfile(playerId: number): Promise<PlayerProfile> {
   const data = await fetchFromMlb<MlbPlayerResponse>(`/people/${playerId}`, {
@@ -242,6 +246,7 @@ function normalizeHittingGameLog(split: MlbStatSplit): HittingGameLog {
   return {
     date: split.date ?? 'Unknown',
     opponent: split.opponent?.name ?? 'Unknown',
+    opponentId: split.opponent?.id,
     isHome: split.isHome ?? false,
     stats: {
       atBats: parseNumber(s.atBats),
@@ -264,6 +269,7 @@ function normalizePitchingGameLog(split: MlbStatSplit): PitchingGameLog {
   return {
     date: split.date ?? 'Unknown',
     opponent: split.opponent?.name ?? 'Unknown',
+    opponentId: split.opponent?.id,
     isHome: split.isHome ?? false,
     stats: {
       inningsPitched: safeString(s.inningsPitched, '0.0'),

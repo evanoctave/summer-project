@@ -108,6 +108,7 @@ export interface PitchingGameLogStats {
 export interface HittingGameLog {
   date: string;
   opponent: string;
+  opponentId?: number;
   isHome: boolean;
   stats: HittingGameLogStats;
 }
@@ -115,6 +116,7 @@ export interface HittingGameLog {
 export interface PitchingGameLog {
   date: string;
   opponent: string;
+  opponentId?: number;
   isHome: boolean;
   stats: PitchingGameLogStats;
 }

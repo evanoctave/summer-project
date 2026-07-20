@@ -37,13 +37,13 @@ export default function App() {
           <Route path="/watchlist" element={<WatchlistPage />} />
         </Routes>
         <footer className="border-t border-border mt-12">
-          <div className="max-w-8cl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
+          <div className="max-w-8xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-ink">DiamondIQ</span>
-              <span>.</span>
-              <span>Unofficial educational resources</span>
+              <span>·</span>
+              <span>Unofficial educational resource</span>
           </div>
-          <p>Uses public data from statsapi.mlb.com * Not affiliated with MLB</p>
+          <p>Uses public data from statsapi.mlb.com · Not affiliated with MLB</p>
           </div>
         </footer>
     </Layout>

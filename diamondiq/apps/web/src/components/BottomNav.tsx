@@ -1,9 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Search, BarChart2, Shield, Star } from 'lucide-react'
+import { Search, BarChart2, GitCompareArrows, Shield, Star } from 'lucide-react'
 
 const TABS = [
-    { label: 'Home', icon: Search, path: '/' },
+    { label: 'Search', icon: Search, path: '/' },
     { label: 'Leaders', icon: BarChart2, path: '/leaders' },
+    { label: 'Compare', icon: GitCompareArrows, path: '/compare' },
     { label: 'Teams', icon: Shield, path: '/teams' },
     { label: 'Watchlist', icon: Star, path: '/watchlist' },
 ]
@@ -23,7 +24,7 @@ export default function BottomNav() {
                     <Link
                         key={path}
                         to={path}
-                        className={`flex-1 flex flex-col items-center jsustify-center gap-0.5 transition-colors duration-150 ${
+                        className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
                             isActive(path) ? 'text-accent' : 'text-ink-muted'
                         }`}
                         >

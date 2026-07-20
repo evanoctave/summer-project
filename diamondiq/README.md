@@ -15,13 +15,29 @@ Built as a portfolio project using public MLB Stats API data — no API keys req
 ## Features
 
 - **Player Search** — Search any active MLB player by name with live debounced results
-- **Player Profile** — View biographical info, position, team, and debut date
+- **Player Banner** — Team-colored header with the slash line, bio, and recent-form score
 - **Season Stats** — Full hitting and pitching stat lines for any season
+- **Advanced Metrics** — wOBA, ISO, K%, BB% for hitters; K%, BB%, FIP for pitchers, each with its formula
 - **Game Log Table** — Last 15 games with color-coded performance highlights
-- **Trend Charts** — Line charts showing per-game production over recent outings
+- **Trend Charts** — Per-game production over recent outings, drawn in the player's team color
 - **Hot/Cold Score** — Custom 0–100 performance score with status label and written insight
 - **Player Comparison** — Side-by-side stats with category-by-category advantages highlighted
+- **League Leaders** — Top 20 by stat, filterable by division
+- **Standings & Rosters** — Division standings, click through to any club's active roster
+- **Watchlist** — Star players to save them locally (`localStorage`)
 - **Season & Group Toggles** — Switch between seasons and hitting vs. pitching on the fly
+
+### Design
+
+Each player page takes its identity from the player's club: a banner in that team's
+colors, with the batting line set as a single typographic unit (`.290 / .398 / .540`)
+rather than split across separate stat boxes. Team colors are stored as a `dark`
+(banner, chart) and `bright` (rules, badges) pair in `apps/web/src/lib/teamColors.ts`
+— charts use `dark` because several clubs are red, and red already means "cold"
+elsewhere in the app.
+
+Type is Barlow Condensed for display and scoreboard numbers, Barlow for body, and
+JetBrains Mono for tabular data. Load animations respect `prefers-reduced-motion`.
 
 ---
 
@@ -78,8 +94,12 @@ diamondiq/
 | GET    | `/api/players/:id/gamelogs`        | Recent game log (last N games)    |
 | GET    | `/api/players/:id/analysis`        | Hot/Cold score + insight summary  |
 | GET    | `/api/compare`                     | Side-by-side player comparison    |
+| GET    | `/api/leaders`                     | League leaders by stat            |
+| GET    | `/api/standings`                   | Division standings                |
+| GET    | `/api/teams/:teamId/roster`        | A club's active roster            |
 
 Query params: `season` (default: current year), `group` (`hitting` or `pitching`), `limit` (default: 15).
+`/api/leaders` also takes `stat` and an optional `division`.
 
 ---
 
@@ -132,13 +152,12 @@ It is an unofficial educational project and is not affiliated with, endorsed by,
 
 ## Future Improvements
 
-- Favorite players using `localStorage`
-- Team filter for player search
 - Export comparison as PNG or JSON
 - Shareable comparison URL (query string state)
 - Spray chart visualization
 - Rolling 7-day and 14-day trend windows
 - Batter vs. pitcher matchup mode
+- Sync the watchlist across devices (currently per-browser)
 
 ---
 

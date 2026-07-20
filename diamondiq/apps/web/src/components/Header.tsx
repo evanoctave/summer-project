@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { StatGroup } from '../lib/types';
+import { LogoLockup } from './Logo';
 
 interface Props {
   season: string;
@@ -11,6 +12,13 @@ interface Props {
 }
 
 const SEASONS = ['2026', '2025', '2024', '2023'];
+
+const NAV = [
+  { label: 'Leaders', path: '/leaders' },
+  { label: 'Compare', path: '/compare' },
+  { label: 'Teams', path: '/teams' },
+  { label: 'Watchlist', path: '/watchlist' },
+];
 
 export default function Header({ season, onSeasonChange, group, onGroupChange, onSearchClick }: Props) {
   const [scrolled, setScrolled] = useState(false);
@@ -25,23 +33,30 @@ export default function Header({ season, onSeasonChange, group, onGroupChange, o
   return (
     <header className={`sticky top-0 z-40 transition-all duration-200 ${scrolled ? 'bg-white/90 backdrop-blur-md border-b border-border shadow-sm' : 'bg-canvas/80 backdrop-blur-sm'}`}>
       <div className="max-w-8xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
-          <DiamondIcon />
-          <span className="text-lg font-bold tracking-tight text-ink">DiamondIQ</span>
+        <Link to="/" className="flex-shrink-0" aria-label="DiamondIQ home">
+          <LogoLockup />
         </Link>
 
         <nav className="hidden sm:flex items-center gap-1">
-          <Link to="/leaders" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname === '/leaders' ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
-            Leaders
-          </Link>
-
-          <Link to="/watchlist" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname === '/watchlist' ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
-          Watchlist
-          </Link>
-
-          <Link to="/teams" className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${location.pathname.startsWith('/teams') ? 'text-accent bg-accent-light' : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'}`}>
-            Teams
-          </Link>
+          {NAV.map(({ label, path }) => {
+            const active = path === '/teams'
+              ? location.pathname.startsWith('/teams')
+              : location.pathname === path;
+            return (
+              <Link
+                key={path}
+                to={path}
+                aria-current={active ? 'page' : undefined}
+                className={`px-3 py-1.5 text-sm font-semibold rounded-xl transition-colors ${
+                  active
+                    ? 'text-accent bg-accent-light'
+                    : 'text-ink-secondary hover:text-ink hover:bg-canvas-raised'
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -69,14 +84,5 @@ export default function Header({ season, onSeasonChange, group, onGroupChange, o
         </div>
       </div>
     </header>
-  );
-}
-
-function DiamondIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-      <path d="M11 2L19 11L11 20L3 11L11 2Z" stroke="#005C3A" strokeWidth="1.75" strokeLinejoin="round" fill="none" />
-      <path d="M3 11H19M11 2L7 11L11 20M11 2L15 11L11 20" stroke="#005C3A" strokeWidth="1.25" opacity="0.4" />
-    </svg>
   );
 }

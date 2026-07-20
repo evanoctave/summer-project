@@ -4,19 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Contrast on white: secondary 9.6:1, muted 5.5:1 — both clear WCAG AA
+        // for body text. The previous muted (#8A929A) sat at ~3:1 and failed.
         ink: {
-          DEFAULT: '#101418',
-          secondary: '#5F666D',
-          muted: '#8A929A',
+          DEFAULT: '#0C1013',
+          secondary: '#3F464D',
+          muted: '#626A72',
         },
         canvas: {
           DEFAULT: '#F7F8F5',
           card: '#FFFFFF',
-          raised: '#F0F2ED',
+          raised: '#ECEFE8',
         },
         border: {
-          DEFAULT: '#E4E7E1',
-          strong: '#CDD1CA',
+          DEFAULT: '#DCE0D8',
+          strong: '#BEC4B9',
         },
         accent: {
           DEFAULT: '#005C3A',
@@ -31,7 +33,8 @@ export default {
         warm: {
           DEFAULT: '#B7791F',
           bg: '#FEF9E7',
-          text: '#B7791F',
+          // Darker than DEFAULT: the amber reads at only 3.4:1 on its own tint.
+          text: '#875A0C',
         },
         neutral: {
           stat: '#5F666D',
@@ -42,10 +45,12 @@ export default {
           bg: '#FEF2F2',
           text: '#B42318',
         },
+        // Worst rung of the performance scale — a deeper red than `cold`,
+        // so the whole Hot→Ice Cold ramp stays on one green→red axis.
         icecold: {
-          DEFAULT: '#7C3AED',
-          bg: '#F5F3FF',
-          text: '#7C3AED',
+          DEFAULT: '#7F1D1D',
+          bg: '#FEE4E2',
+          text: '#7F1D1D',
         },
       },
       fontFamily: {
