@@ -82,7 +82,7 @@ function normalizePerson(p: MlbPerson): PlayerSearchResult {
   };
 }
 
-// ─── Profile ─────────────────────────────────────────────────────────────────
+// ─── Profile
 
 export async function getPlayerProfile(playerId: number): Promise<PlayerProfile> {
   const data = await fetchFromMlb<MlbPlayerResponse>(`/people/${playerId}`, {
