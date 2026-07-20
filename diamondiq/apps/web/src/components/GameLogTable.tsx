@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PlayerGameLogs, HittingGameLog, PitchingGameLog, StatGroup } from '../lib/types';
 import { fmt, fmtDate } from '../lib/formatters';
 
@@ -6,15 +7,40 @@ interface Props {
   group: StatGroup;
 }
 
-function Badge({ children, variant }: { children: React.ReactNode; variant?: 'home' | 'away' }) {
+const LOGO_URL = (id: number) => `https://www.mlbstatic.com/team-logos/${id}.svg`;
+
+/**
+ * Opponent cell in scorecard shorthand: `vs` for home, `@` for away — the
+ * notation the sport already uses, so the club logo can carry the identity.
+ */
+function Opponent({ name, teamId, isHome }: { name: string; teamId?: number; isHome: boolean }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+
   return (
-    <span className={`inline-flex items-center justify-center w-5 h-5 rounded text-2xs font-bold flex-shrink-0 ${
-      variant === 'home'
-        ? 'bg-hot-bg text-hot-text'
-        : 'bg-canvas border border-border text-ink-muted'
-    }`}>
-      {children}
-    </span>
+    <div className="flex items-center gap-2">
+      <span
+        className="w-6 text-2xs font-semibold text-ink-muted flex-shrink-0 text-right"
+        title={isHome ? 'Home' : 'Away'}
+      >
+        {isHome ? 'vs' : '@'}
+      </span>
+      {teamId != null && !logoFailed ? (
+        <img
+          src={LOGO_URL(teamId)}
+          alt={name}
+          className="w-6 h-6 object-contain flex-shrink-0"
+          loading="lazy"
+          onError={() => setLogoFailed(true)}
+        />
+      ) : (
+        // No logo to fall back on, so the name has to carry it at every width
+        <span className="text-ink-secondary truncate max-w-[150px] sm:hidden">{name}</span>
+      )}
+      {/* The mark identifies the club on narrow screens; alt text covers screen readers */}
+      <span aria-hidden className="hidden sm:inline truncate max-w-[150px] text-ink-secondary">
+        {name}
+      </span>
+    </div>
   );
 }
 
@@ -82,10 +108,7 @@ export default function GameLogTable({ logs, group }: Props) {
               <tr key={i} className="border-b border-border/60 hover:bg-canvas/60 transition-colors">
                 <TD>{fmtDate(log.date)}</TD>
                 <TD>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={log.isHome ? 'home' : 'away'}>{log.isHome ? 'H' : 'A'}</Badge>
-                    <span className="truncate max-w-[140px]">{log.opponent}</span>
-                  </div>
+                  <Opponent name={log.opponent} teamId={log.opponentId} isHome={log.isHome} />
                 </TD>
                 {group === 'hitting' ? (() => {
                   const s = (log as HittingGameLog).stats;

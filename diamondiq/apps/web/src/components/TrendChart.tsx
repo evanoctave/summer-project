@@ -69,10 +69,10 @@ export default function TrendChart({ data, group, accent = '#005C3A' }: Props) {
 
       <ResponsiveContainer width="100%" height={220}>
         <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
-          <CartesianGrid strokeDasharray="2 4" stroke="#E4E7E1" vertical={false} />
+          <CartesianGrid strokeDasharray="2 4" stroke="#DCE0D8" vertical={false} />
           <XAxis
             dataKey="date"
-            tick={{ fill: '#8A929A', fontSize: 11, fontFamily: AXIS_FONT }}
+            tick={{ fill: '#626A72', fontSize: 11, fontFamily: AXIS_FONT }}
             axisLine={false}
             tickLine={false}
             dy={4}
@@ -80,25 +80,25 @@ export default function TrendChart({ data, group, accent = '#005C3A' }: Props) {
             minTickGap={18}
           />
           <YAxis
-            tick={{ fill: '#8A929A', fontSize: 11, fontFamily: AXIS_FONT }}
+            tick={{ fill: '#626A72', fontSize: 11, fontFamily: AXIS_FONT }}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
             width={44}
           />
           <Tooltip
-            cursor={{ stroke: '#CDD1CA', strokeWidth: 1 }}
+            cursor={{ stroke: '#BEC4B9', strokeWidth: 1 }}
             contentStyle={{
               background: '#FFFFFF',
-              border: '1px solid #E4E7E1',
+              border: '1px solid #DCE0D8',
               borderRadius: '14px',
               fontSize: '12px',
-              color: '#101418',
+              color: '#0C1013',
               fontFamily: AXIS_FONT,
               boxShadow: '0 8px 32px rgba(16,20,24,0.12)',
               padding: '10px 14px',
             }}
-            labelStyle={{ color: '#5F666D', fontWeight: 600 }}
+            labelStyle={{ color: '#3F464D', fontWeight: 600 }}
           />
           <Area
             type="monotone"

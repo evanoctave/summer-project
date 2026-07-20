@@ -246,6 +246,7 @@ function normalizeHittingGameLog(split: MlbStatSplit): HittingGameLog {
   return {
     date: split.date ?? 'Unknown',
     opponent: split.opponent?.name ?? 'Unknown',
+    opponentId: split.opponent?.id,
     isHome: split.isHome ?? false,
     stats: {
       atBats: parseNumber(s.atBats),
@@ -268,6 +269,7 @@ function normalizePitchingGameLog(split: MlbStatSplit): PitchingGameLog {
   return {
     date: split.date ?? 'Unknown',
     opponent: split.opponent?.name ?? 'Unknown',
+    opponentId: split.opponent?.id,
     isHome: split.isHome ?? false,
     stats: {
       inningsPitched: safeString(s.inningsPitched, '0.0'),

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { TrendingUp, BarChart3, ArrowUpRight } from 'lucide-react';
 import SearchBar from './SearchBar';
 import { PlayerSearchResult } from '../lib/types';
-import { teamColor } from '../lib/teamColors';
+import { teamColor, contrastText } from '../lib/teamColors';
 
 interface Props {
   onPlayerSelect: (player: PlayerSearchResult) => void;
@@ -124,11 +124,11 @@ function PreviewCard() {
         <div className="flex items-center gap-3">
           <span
             className="font-display text-2xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded"
-            style={{ backgroundColor: team.bright, color: team.dark }}
+            style={{ backgroundColor: team.bright, color: contrastText(team.bright) }}
           >
             LAD
           </span>
-          <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-white/55">
+          <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-white/75">
             Los Angeles Dodgers · DH
           </span>
         </div>
@@ -145,9 +145,9 @@ function PreviewCard() {
               { label: 'SLG', value: '.602' },
             ].map((s, i) => (
               <div key={s.label} className="flex items-end gap-3">
-                {i > 0 && <span className="font-display text-3xl font-light text-white/20 leading-none pb-0.5">/</span>}
+                {i > 0 && <span className="font-display text-3xl font-light text-white/30 leading-none pb-0.5">/</span>}
                 <div>
-                  <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-0.5">{s.label}</p>
+                  <p className="text-2xs uppercase tracking-[0.18em] text-white/70 font-semibold mb-0.5">{s.label}</p>
                   <p className="font-display text-[32px] font-extrabold text-white leading-none">{s.value}</p>
                 </div>
               </div>
@@ -155,19 +155,19 @@ function PreviewCard() {
           </div>
 
           <div className="text-right flex-shrink-0">
-            <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-0.5">Form</p>
+            <p className="text-2xs uppercase tracking-[0.18em] text-white/70 font-semibold mb-0.5">Form</p>
             <p className="font-display text-[32px] font-extrabold leading-none" style={{ color: '#4ADE80' }}>86</p>
           </div>
         </div>
 
         <div>
-          <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-2">
+          <p className="text-2xs uppercase tracking-[0.18em] text-white/70 font-semibold mb-2">
             Last 10 games
           </p>
           <MiniSparkline />
         </div>
 
-        <p className="text-xs text-white/60 leading-relaxed border-t border-white/10 pt-4">
+        <p className="text-xs text-white/80 leading-relaxed border-t border-white/10 pt-4">
           Strong contact and power production across the recent sample.
           OPS trending upward over the last 10 games.
         </p>

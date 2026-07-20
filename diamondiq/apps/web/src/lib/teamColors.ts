@@ -48,3 +48,22 @@ const FALLBACK: TeamColor = { dark: '#1B2B24', bright: '#00A867', abbr: 'MLB', n
 export function teamColor(teamId?: number): TeamColor {
   return (teamId != null && TEAMS[teamId]) || FALLBACK;
 }
+
+/**
+ * Legible text color for a badge filled with `hex`. The team's own dark color
+ * is often too close to its bright one to read (Dodger navy on Dodger red is
+ * 2.9:1), so pick near-black or white by whichever contrasts more.
+ */
+export function contrastText(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const channel = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const L =
+    0.2126 * channel((n >> 16) & 255) +
+    0.7152 * channel((n >> 8) & 255) +
+    0.0722 * channel(n & 255);
+  // Contrast against white vs. against near-black; take the better one.
+  return 1.05 / (L + 0.05) > (L + 0.05) / 0.0578 ? '#FFFFFF' : '#0C1013';
+}

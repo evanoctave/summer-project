@@ -26,7 +26,7 @@ export default function PlayerCard({ player, onClick, selected }: Props) {
       <span
         className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0
                    text-2xs font-display font-bold text-white uppercase tracking-wide"
-        style={{ backgroundColor: team?.dark ?? '#8A929A' }}
+        style={{ backgroundColor: team?.dark ?? '#626A72' }}
       >
         {team?.abbr ?? '—'}
       </span>

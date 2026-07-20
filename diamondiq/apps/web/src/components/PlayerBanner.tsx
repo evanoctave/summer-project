@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
 import type { PlayerProfile, PlayerAnalysis, PerformanceStatus } from '../lib/types';
-import { teamColor } from '../lib/teamColors';
+import { teamColor, contrastText } from '../lib/teamColors';
 import { fmtDate } from '../lib/formatters';
 
 export interface SlashStat {
@@ -71,7 +71,7 @@ function ScoreRing({ score, status }: { score: number; status: PerformanceStatus
     <div className="flex flex-col items-center gap-2 flex-shrink-0">
       <div className="relative">
         <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden>
-          <circle cx="52" cy="52" r={r} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="7" />
+          <circle cx="52" cy="52" r={r} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="7" />
           <circle
             cx="52" cy="52" r={r} fill="none"
             stroke={color}
@@ -91,7 +91,7 @@ function ScoreRing({ score, status }: { score: number; status: PerformanceStatus
       </div>
       <div className="flex items-center gap-1.5">
         <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-        <span className="text-2xs font-bold uppercase tracking-[0.16em] text-white/80">
+        <span className="text-2xs font-bold uppercase tracking-[0.16em] text-white/90">
           {status}
         </span>
       </div>
@@ -131,8 +131,8 @@ function Headshot({ id, name }: { id: number; name: string }) {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-2xs uppercase tracking-[0.14em] text-white/45 font-medium">{label}</p>
-      <p className="text-sm font-semibold text-white/90 mt-0.5">{value}</p>
+      <p className="text-2xs uppercase tracking-[0.14em] text-white/65 font-medium">{label}</p>
+      <p className="text-sm font-semibold text-white mt-0.5">{value}</p>
     </div>
   );
 }
@@ -170,18 +170,18 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-1.5">
               <span
                 className="font-display text-xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded"
-                style={{ backgroundColor: team.bright, color: team.dark }}
+                style={{ backgroundColor: team.bright, color: contrastText(team.bright) }}
               >
                 {team.abbr}
               </span>
               {/* Full club name is redundant next to the abbreviation on narrow screens */}
-              <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.14em] text-white/60 truncate">
+              <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.14em] text-white/80 truncate">
                 {profile.currentTeam?.name ?? 'Free agent'}
               </span>
               {profile.primaryPosition && (
                 <>
                   <span className="text-white/25">·</span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
                     {profile.primaryPosition.abbreviation}
                   </span>
                 </>
@@ -195,7 +195,7 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
             </h1>
 
             {profile.currentAge != null && (
-              <p className="text-xs text-white/45 mt-2 font-medium">
+              <p className="text-xs text-white/70 mt-2 font-medium">
                 Age {profile.currentAge}
                 {profile.primaryPosition && ` · ${profile.primaryPosition.name}`}
               </p>
@@ -226,12 +226,12 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
             {slash.map((s, i) => (
               <div key={s.label} className="flex items-end gap-3 sm:gap-5">
                 {i > 0 && (
-                  <span className="font-display text-3xl sm:text-5xl font-light text-white/20 leading-none pb-1">
+                  <span className="font-display text-3xl sm:text-5xl font-light text-white/30 leading-none pb-1">
                     /
                   </span>
                 )}
                 <div>
-                  <p className="text-2xs uppercase tracking-[0.18em] text-white/45 font-semibold mb-1">
+                  <p className="text-2xs uppercase tracking-[0.18em] text-white/70 font-semibold mb-1">
                     {s.label}
                   </p>
                   <p className="font-display text-4xl sm:text-[52px] font-extrabold text-white leading-none tabular-nums">

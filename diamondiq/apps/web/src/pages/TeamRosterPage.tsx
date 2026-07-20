@@ -72,7 +72,7 @@ export default function TeamRosterPage() {
                         <h1 className="font-display text-3xl sm:text-5xl font-extrabold uppercase text-white leading-none break-words">
                             {teamName}
                         </h1>
-                        <p className="text-xs uppercase tracking-[0.16em] text-white/50 mt-2 font-semibold">
+                        <p className="text-xs uppercase tracking-[0.16em] text-white/75 mt-2 font-semibold">
                             {season} active roster
                             {players.length > 0 && ` · ${players.length} players`}
                         </p>
