@@ -77,6 +77,20 @@ export interface PlayerSeasonStats {
   playerId: number;
   season: string;
   group: 'hitting' | 'pitching';
+  // False when the MLB API has no split for this season — the player didn't
+  // play (not yet born, retired, injured all year, etc), distinct from a
+  // played-but-scoreless year.
+  hasData: boolean;
+  stats: HittingStats | PitchingStats;
+}
+
+export interface PlayerCareerStats {
+  playerId: number;
+  group: 'hitting' | 'pitching';
+  hasData: boolean;
+  seasonsPlayed: number;
+  firstSeason: string | null;
+  lastSeason: string | null;
   stats: HittingStats | PitchingStats;
 }
 

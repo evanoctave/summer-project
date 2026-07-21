@@ -1,4 +1,4 @@
-# DiamondIQ — MLB Player Analytics Dashboard
+# EvoAnalytics™ — MLB Player Analytics Dashboard
 
 > MLB player trends, comparisons, and performance insights.
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-DiamondIQ is a full-stack web application that lets you search any MLB player, view their season stats and recent game logs, visualize performance trends, generate a custom **Hot/Cold score**, and compare two players side-by-side.
+EvoAnalytics™ is a full-stack web application that lets you search any MLB player, view their season stats and recent game logs, visualize performance trends, generate a custom **Hot/Cold score**, and compare two players side-by-side.
 
 Built as a portfolio project using public MLB Stats API data — no API keys required.
 
@@ -58,7 +58,7 @@ JetBrains Mono for tabular data. Load animations respect `prefers-reduced-motion
 ## Architecture
 
 ```
-diamondiq/
+evoanalytics/
   apps/
     api/          Node.js/Express backend
       src/
@@ -110,7 +110,7 @@ Query params: `season` (default: current year), `group` (`hitting` or `pitching`
 ```bash
 # 1. Clone and install
 git clone <your-repo-url>
-cd diamondiq
+cd evoanalytics
 npm install
 
 # 2. Start both servers (runs on :4000 for API, :3000 for web)

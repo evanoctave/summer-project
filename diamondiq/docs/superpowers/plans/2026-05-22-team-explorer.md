@@ -465,7 +465,7 @@ Terminal 1 (backend):
 ```bash
 cd apps/api && npm run dev
 ```
-Expected: `DiamondIQ API running at http://localhost:4000`
+Expected: `EvoAnalytics API running at http://localhost:4000`
 
 Terminal 2 (frontend):
 ```bash

@@ -12,6 +12,11 @@ interface Props {
   group: StatGroup;
 }
 
+// Earliest season with a valid stats split in the MLB Stats API
+// (confirmed via /api/v1/seasons/all — the National League's first year).
+const MIN_SEASON = 1876;
+const MAX_SEASON = new Date().getFullYear();
+
 function AdvBadge({ side, adv }: { side: 'playerA' | 'playerB'; adv: string }) {
   if (adv === side) return <ArrowUpRight size={13} className="text-hot-DEFAULT flex-shrink-0" strokeWidth={2.5} />;
   if (adv === 'tied') return <Minus size={13} className="text-ink-muted flex-shrink-0" strokeWidth={2} />;
@@ -21,31 +26,55 @@ function AdvBadge({ side, adv }: { side: 'playerA' | 'playerB'; adv: string }) {
 export default function ComparePlayers({ defaultPlayerA, season, group }: Props) {
   const [playerA, setPlayerA] = useState<PlayerSearchResult | null>(defaultPlayerA);
   const [playerB, setPlayerB] = useState<PlayerSearchResult | null>(null);
+  const [mode, setMode] = useState<'season' | 'career'>('season');
+  const [year, setYear] = useState(season);
   const [result, setResult] = useState<CompareResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const yearNum = Number(year);
+  const yearValid = year.trim() !== '' && Number.isInteger(yearNum) && yearNum >= MIN_SEASON && yearNum <= MAX_SEASON;
+
   const handleCompare = useCallback(async () => {
     if (!playerA || !playerB) return;
+    if (mode === 'season' && !yearValid) return;
     setIsLoading(true);
     setError(null);
     setResult(null);
     try {
-      const data = await api.comparePlayers(playerA.id, playerB.id, season, group);
+      const data = await api.comparePlayers(
+        playerA.id, playerB.id, group,
+        mode === 'season' ? { mode: 'season', season: year } : { mode: 'career' }
+      );
       setResult(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Comparison failed.');
     } finally {
       setIsLoading(false);
     }
-  }, [playerA, playerB, season, group]);
+  }, [playerA, playerB, group, mode, year, yearValid]);
 
   const aWins = result?.comparisonRows.filter((r) => r.advantage === 'playerA').length ?? 0;
   const bWins = result?.comparisonRows.filter((r) => r.advantage === 'playerB').length ?? 0;
 
+  const missingMessages = result
+    ? [
+        !result.playerA.hasData
+          ? result.mode === 'season'
+            ? `${result.playerA.name} did not play in ${result.season}.`
+            : `${result.playerA.name} has no career ${group} stats.`
+          : null,
+        !result.playerB.hasData
+          ? result.mode === 'season'
+            ? `${result.playerB.name} did not play in ${result.season}.`
+            : `${result.playerB.name} has no career ${group} stats.`
+          : null,
+      ].filter((m): m is string => m !== null)
+    : [];
+
   return (
     <section className="mt-8" id="compare">
-      <div className="card overflow-hidden">
+      <div className="card">
         {/* Search row */}
         <div className="p-6 border-b border-border">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
@@ -68,9 +97,42 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
               />
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <div className="flex rounded-xl overflow-hidden border border-border text-xs font-semibold">
+              <button
+                onClick={() => setMode('season')}
+                className={`px-3 py-1.5 transition-colors duration-150 ${mode === 'season' ? 'bg-accent text-white' : 'bg-white text-ink-secondary hover:bg-canvas'}`}
+              >
+                Season
+              </button>
+              <button
+                onClick={() => setMode('career')}
+                className={`px-3 py-1.5 transition-colors duration-150 ${mode === 'career' ? 'bg-accent text-white' : 'bg-white text-ink-secondary hover:bg-canvas'}`}
+              >
+                Career
+              </button>
+            </div>
+
+            {mode === 'season' && (
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={MIN_SEASON}
+                  max={MAX_SEASON}
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  aria-label="Season year"
+                  className={`input-base h-9 w-24 px-3 text-sm ${!yearValid ? 'border-cold-DEFAULT' : ''}`}
+                />
+                <span className="text-2xs text-ink-muted">{MIN_SEASON}–{MAX_SEASON}</span>
+              </div>
+            )}
+          </div>
+
           <button
             onClick={handleCompare}
-            disabled={!playerA || !playerB || isLoading}
+            disabled={!playerA || !playerB || isLoading || (mode === 'season' && !yearValid)}
             className="btn-primary"
           >
             {isLoading ? 'Comparing…' : 'Compare players'}
@@ -80,7 +142,15 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
         {isLoading && <LoadingState message="Fetching comparison data…" />}
         {error && <div className="p-6"><ErrorState message={error} onRetry={handleCompare} /></div>}
 
-        {result && !isLoading && (
+        {result && !isLoading && missingMessages.length > 0 && (
+          <div className="px-6 py-4 bg-cold-bg border-b border-cold-DEFAULT/20 rounded-b-2xl">
+            {missingMessages.map((m) => (
+              <p key={m} className="text-sm text-ink-secondary">{m}</p>
+            ))}
+          </div>
+        )}
+
+        {result && !isLoading && missingMessages.length === 0 && (
           <>
             {/* Winner banner */}
             {result.winner ? (
@@ -97,7 +167,7 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
             )}
 
             {/* Comparison table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overflow-y-hidden rounded-b-2xl">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border bg-canvas">
@@ -108,6 +178,11 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
                           {aWins}W
                         </span>
                       )}
+                      {result.mode === 'career' && (
+                        <p className="text-2xs font-normal text-ink-muted normal-case mt-0.5">
+                          {result.playerA.seasonsPlayed} season{result.playerA.seasonsPlayed === 1 ? '' : 's'}
+                        </p>
+                      )}
                     </th>
                     <th className="text-center px-4 py-3 stat-label">Stat</th>
                     <th className="text-right px-6 py-3 text-xs font-semibold text-ink">
@@ -116,6 +191,11 @@ export default function ComparePlayers({ defaultPlayerA, season, group }: Props)
                         <span className={`ml-2 text-2xs font-bold ${bWins > aWins ? 'text-hot-DEFAULT' : 'text-ink-muted'}`}>
                           {bWins}W
                         </span>
+                      )}
+                      {result.mode === 'career' && (
+                        <p className="text-2xs font-normal text-ink-muted normal-case mt-0.5">
+                          {result.playerB.seasonsPlayed} season{result.playerB.seasonsPlayed === 1 ? '' : 's'}
+                        </p>
                       )}
                     </th>
                   </tr>

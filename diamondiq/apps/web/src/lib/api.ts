@@ -20,7 +20,7 @@ async function apiFetch<T>(path: string): Promise<T> {
     res = await fetch(`${BASE_URL}${path}`);
   } catch {
     throw new Error(
-      'Cannot connect to the DiamondIQ API. Make sure the backend server is running on port 4000.'
+      'Cannot connect to the EvoAnalytics API. Make sure the backend server is running on port 4000.'
     );
   }
 
@@ -74,13 +74,17 @@ export async function getPlayerAnalysis(
   return apiFetch(`/api/players/${playerId}/analysis?season=${season}&group=${group}&limit=${limit}`);
 }
 
+export type CompareMode = { mode: 'season'; season: string } | { mode: 'career' };
+
 export async function comparePlayers(
   playerA: number,
   playerB: number,
-  season: string,
-  group: StatGroup
+  group: StatGroup,
+  mode: CompareMode
 ): Promise<CompareResponse> {
-  return apiFetch(`/api/compare?playerA=${playerA}&playerB=${playerB}&season=${season}&group=${group}`);
+  const params = new URLSearchParams({ playerA: String(playerA), playerB: String(playerB), group, mode: mode.mode });
+  if (mode.mode === 'season') params.set('season', mode.season);
+  return apiFetch(`/api/compare?${params.toString()}`);
 }
 
 export async function getLeaders(

@@ -1,5 +1,6 @@
 import { PlayerSearchResult } from '../lib/types';
 import { teamColor } from '../lib/teamColors';
+import Headshot from './Headshot';
 
 interface Props {
   player: PlayerSearchResult;
@@ -23,22 +24,29 @@ export default function PlayerCard({ player, onClick, selected }: Props) {
         selected ? 'bg-accent/5' : 'hover:bg-canvas'
       }`}
     >
-      <span
-        className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0
-                   text-2xs font-display font-bold text-white uppercase tracking-wide"
-        style={{ backgroundColor: team?.dark ?? '#626A72' }}
-      >
-        {team?.abbr ?? '—'}
-      </span>
+      <Headshot
+        id={player.id}
+        name={player.fullName}
+        sizeClass="w-9 h-9"
+        fallback={
+          <span
+            className="w-full h-full rounded-full flex items-center justify-center
+                       text-2xs font-display font-bold text-white uppercase tracking-wide"
+            style={{ backgroundColor: team?.dark ?? '#626A72' }}
+          >
+            {team?.abbr ?? '—'}
+          </span>
+        }
+      />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-ink truncate">{player.fullName}</p>
         {subtitle && <p className="text-xs text-ink-muted truncate">{subtitle}</p>}
       </div>
-      {player.batSide && (
+    {player.batSide && (
         <span className="text-2xs text-ink-muted flex-shrink-0 font-mono">
           {player.batSide}/{player.pitchHand ?? '?'}
         </span>
-      )}
+      )} 
     </button>
   );
 }

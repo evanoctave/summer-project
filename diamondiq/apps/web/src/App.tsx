@@ -39,7 +39,7 @@ export default function App() {
         <footer className="border-t border-border mt-12">
           <div className="max-w-8xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-ink">DiamondIQ</span>
+              <span className="font-semibold text-ink">EvoAnalytics&trade;</span>
               <span>·</span>
               <span>Unofficial educational resource</span>
           </div>

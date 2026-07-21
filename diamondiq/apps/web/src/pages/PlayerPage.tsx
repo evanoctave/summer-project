@@ -11,6 +11,7 @@ import AdvancedMetricsPanel from '../components/AdvancedMetricsPanel'
 import * as api from '../lib/api'
 import { fmt } from '../lib/formatters'
 import { teamColor } from '../lib/teamColors'
+import { resolveStatGroup } from '../lib/playerType'
 import type {
     PlayerSeasonStats,
     HittingStats,
@@ -22,18 +23,34 @@ import type {
 } from '../lib/types'
 import { useWatchlist } from '../lib/useWatchlist'
 
+// MLB's "modern era" cutoff — stat categories are reliable this far back.
+const FIRST_SEASON = 1901
+const PLAYER_SEASONS = Array.from(
+    { length: new Date().getFullYear() - FIRST_SEASON + 1 },
+    (_, i) => String(new Date().getFullYear() - i)
+)
+
 export default function PlayerPage({ season, group }: { season: string, group: StatGroup }) {
     const { playerId } = useParams()
     const { isWatched, toggle } = useWatchlist()
 
+    const [viewSeason, setViewSeason] = useState(season)
     const [profile, setProfile] = useState<PlayerProfileType | null>(null)
     const [stats, setStats] = useState<PlayerSeasonStats | null>(null)
     const [gameLogs, setGameLogs] = useState<PlayerGameLogs | null>(null)
     const [analysis, setAnalysis] = useState<PlayerAnalysis | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    // The group actually shown: a pitcher never gets a batting analysis.
+    const [shownGroup, setShownGroup] = useState<StatGroup>(group)
 
-    const loadPlayerData = useCallback(async (id: number, s: string, g: StatGroup) => {
+    // Landing on a (new) player resets to the header's current season rather
+    // than carrying over whatever historical year the last player was viewed at.
+    useEffect(() => {
+        setViewSeason(season)
+    }, [playerId])
+
+    const loadPlayerData = useCallback(async (id: number, s: string, requested: StatGroup) => {
         setIsLoading(true)
         setError(null)
         setProfile(null)
@@ -42,8 +59,11 @@ export default function PlayerPage({ season, group }: { season: string, group: S
         setAnalysis(null)
 
         try {
-            const [profileData, statsData, logsData, analysisData] = await Promise.all([
-                api.getPlayerProfile(id),
+            const profileData = await api.getPlayerProfile(id)
+            const g = resolveStatGroup(profileData.primaryPosition?.abbreviation, requested)
+            setShownGroup(g)
+
+            const [statsData, logsData, analysisData] = await Promise.all([
                 api.getPlayerStats(id, s, g),
                 api.getPlayerGameLogs(id, s, g),
                 api.getPlayerAnalysis(id, s, g),
@@ -63,10 +83,10 @@ export default function PlayerPage({ season, group }: { season: string, group: S
         if (playerId) {
             const numericPlayerId = Number(playerId)
             if (!Number.isNaN(numericPlayerId)) {
-                loadPlayerData(numericPlayerId, season, group as StatGroup)
+                loadPlayerData(numericPlayerId, viewSeason, group as StatGroup)
             }
         }
-    }, [playerId, season, group, loadPlayerData])
+    }, [playerId, viewSeason, group, loadPlayerData])
 
     const hittingStats = stats?.group === 'hitting' ? (stats.stats as HittingStats) : null
     const pitchingStats = stats?.group === 'pitching' ? (stats.stats as PitchingStats) : null
@@ -129,7 +149,7 @@ export default function PlayerPage({ season, group }: { season: string, group: S
                     onRetry={() => {
                         const numericPlayerId = playerId ? Number(playerId) : NaN
                         if (!Number.isNaN(numericPlayerId)) {
-                            loadPlayerData(numericPlayerId, season, group as StatGroup)
+                            loadPlayerData(numericPlayerId, viewSeason, group as StatGroup)
                         }
                     }}
                 />
@@ -151,8 +171,16 @@ export default function PlayerPage({ season, group }: { season: string, group: S
                     />
 
                     <div className="flex items-center gap-3">
+                        <select
+                            value={viewSeason}
+                            onChange={(e) => setViewSeason(e.target.value)}
+                            aria-label="Select season"
+                            className="eyebrow bg-transparent border border-border rounded-lg px-2 py-0.5 cursor-pointer hover:border-border-strong focus:outline-none focus:ring-2 focus:ring-accent/30"
+                        >
+                            {PLAYER_SEASONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
                         <span className="eyebrow">
-                            {season} {group === 'hitting' ? 'Hitting' : 'Pitching'}
+                            {shownGroup === 'hitting' ? 'Hitting' : 'Pitching'}
                         </span>
                         <span className="h-px flex-1 bg-border" />
                     </div>
@@ -161,7 +189,7 @@ export default function PlayerPage({ season, group }: { season: string, group: S
 
                     {stats && (
                         <div className="animate-rise" style={{ animationDelay: '140ms' }}>
-                            <AdvancedMetricsPanel stats={stats.stats} group={group} />
+                            <AdvancedMetricsPanel stats={stats.stats} group={shownGroup} />
                         </div>
                     )}
 
@@ -171,13 +199,13 @@ export default function PlayerPage({ season, group }: { season: string, group: S
                             style={{ animationDelay: '200ms' }}
                         >
                             <HotColdPanel analysis={analysis} />
-                            <TrendChart data={analysis.chartData} group={group} accent={accent} />
+                            <TrendChart data={analysis.chartData} group={shownGroup} accent={accent} />
                         </div>
                     )}
 
                     {gameLogs && (
                         <div className="animate-rise" style={{ animationDelay: '260ms' }}>
-                            <GameLogTable logs={gameLogs} group={group} />
+                            <GameLogTable logs={gameLogs} group={shownGroup} />
                         </div>
                     )}
                 </div>

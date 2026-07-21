@@ -114,7 +114,7 @@ export default function SearchBar({
       )}
 
       {isOpen && results.length > 0 && (
-        <div className="absolute z-50 top-full mt-2 w-full bg-white border border-border rounded-2xl shadow-dropdown overflow-hidden max-h-72 overflow-y-auto">
+        <div className="absolute z-50 top-full mt-2 w-full bg-white border border-border rounded-2xl shadow-dropdown overflow-hidden max-h-96 overflow-y-auto">
           {results.map((p) => (
             <PlayerCard
               key={p.id}

@@ -17,7 +17,7 @@ export default function LogoMark({ size = 26, className = '' }: Props) {
       fill="none"
       className={className}
       role="img"
-      aria-label="DiamondIQ"
+      aria-label="EvoAnalytics"
     >
       <path
         d="M12 1.6 22.4 12 12 22.4 1.6 12 12 1.6Z"
@@ -44,7 +44,7 @@ export function LogoLockup({ size = 26 }: { size?: number }) {
     <span className="flex items-center gap-2.5">
       <LogoMark size={size} className="text-accent" />
       <span className="font-display text-[21px] font-extrabold uppercase tracking-[0.02em] text-ink leading-none">
-        Diamond<span className="text-accent">IQ</span>
+        Evo<span className="text-accent">Analytics</span>&trade;
       </span>
     </span>
   );

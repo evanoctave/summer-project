@@ -23,10 +23,10 @@ app.use('/api/teams/:teamId/roster', rosterRouter);
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('[DiamondIQ API Error]', err.message);
+  console.error('[EvoAnalytics API Error]', err.message);
   res.status(500).json({ message: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
-  console.log(`DiamondIQ API running at http://localhost:${PORT}`);
+  console.log(`EvoAnalytics API running at http://localhost:${PORT}`);
 });
