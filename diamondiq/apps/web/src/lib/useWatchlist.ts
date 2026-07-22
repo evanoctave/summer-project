@@ -7,7 +7,7 @@ export interface WatchlistPlayer {
     position: string;
 }
 
-const STORAGE_KEY = 'evoanalytics_watchlist';
+const STORAGE_KEY = 'Basevolytics_watchlist';
 
 function load(): WatchlistPlayer[] {
     try {

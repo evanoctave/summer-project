@@ -40,18 +40,18 @@ export default function Hero({ onPlayerSelect, selectedPlayerId }: Props) {
           {/* Eyebrow */}
           <span className="inline-flex items-center gap-1.5 text-accent text-xs font-semibold tracking-widest mb-5">
             <span className="w-4 h-px bg-accent" />
-            EvoAnalytics™
+            Basevolytics™
           </span>
 
           {/* Headline */}
           <h1 className="font-display text-ink mb-5 font-extrabold
-                         text-[44px] sm:text-[60px] lg:text-[70px] leading-[0.92] tracking-[0.04em]">
-            Tired of BaseballReference?
+                         text-[44px] sm:text-[60px] lg:text-[70px] leading-[0.92] tracking-[0.0em]">
+            MLB stats, <span className="text-accent">simplified</span>.
           </h1>
 
           {/* Sub */}
           <p className="text-base sm:text-lg text-ink-secondary leading-relaxed mb-8 max-w-[480px]">
-            EvoAnalytics&trade; turns MLB player stats into clean dashboards,
+            Basevolytics&trade; turns MLB player stats into clean dashboards,
             recent-form scores, and side-by-side comparisons.
           </p>
 

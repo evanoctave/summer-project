@@ -18,6 +18,7 @@ const NAV = [
   { label: 'Compare', path: '/compare' },
   { label: 'Teams', path: '/teams' },
   { label: 'Watchlist', path: '/watchlist' },
+  { label: 'Schedules', path: '/schedule' },
 ];
 
 export default function Header({ season, onSeasonChange, group, onGroupChange, onSearchClick }: Props) {
@@ -33,7 +34,7 @@ export default function Header({ season, onSeasonChange, group, onGroupChange, o
   return (
     <header className={`sticky top-0 z-40 transition-all duration-200 ${scrolled ? 'bg-white/90 backdrop-blur-md border-b border-border shadow-sm' : 'bg-canvas/80 backdrop-blur-sm'}`}>
       <div className="max-w-8xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex-shrink-0" aria-label="EvoAnalytics home">
+        <Link to="/" className="flex-shrink-0" aria-label="Basevolytics home">
           <LogoLockup />
         </Link>
 

@@ -10,6 +10,7 @@ import type {
   StandingsResponse,
   TeamStanding,
   RosterResponse,
+  TeamScheduleResponse,
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
@@ -20,7 +21,7 @@ async function apiFetch<T>(path: string): Promise<T> {
     res = await fetch(`${BASE_URL}${path}`);
   } catch {
     throw new Error(
-      'Cannot connect to the EvoAnalytics API. Make sure the backend server is running on port 4000.'
+      'Cannot connect to the Basevolytics API. Make sure the backend server is running on port 4000.'
     );
   }
 
@@ -106,4 +107,8 @@ Promise<StandingsResponse> {
 export async function getRoster(teamId: number, season: string):
 Promise<RosterResponse> {
   return apiFetch(`/api/teams/${teamId}/roster?season=${encodeURIComponent(season)}`);
+}
+
+export async function getSchedule(teamName: string, season: string): Promise<TeamScheduleResponse> {
+  return apiFetch(`/api/schedule?team=${encodeURIComponent(teamName)}&season=${encodeURIComponent(season)}`);
 }

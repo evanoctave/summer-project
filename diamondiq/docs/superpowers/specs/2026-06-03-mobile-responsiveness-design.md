@@ -7,7 +7,7 @@
 
 ## Goal
 
-EvoAnalytics looks correct and usable on a 375px (iPhone) viewport. No content overflows, navigation is reachable, and data-dense pages reflow gracefully.
+Basevolytics looks correct and usable on a 375px (iPhone) viewport. No content overflows, navigation is reachable, and data-dense pages reflow gracefully.
 
 ---
 

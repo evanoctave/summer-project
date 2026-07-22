@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make EvoAnalytics look correct and usable on a 375px (iPhone) viewport — bottom tab bar for nav, fixed Teams grid, fixed Leaders tab/pill row.
+**Goal:** Make Basevolytics look correct and usable on a 375px (iPhone) viewport — bottom tab bar for nav, fixed Teams grid, fixed Leaders tab/pill row.
 
 **Architecture:** New `BottomNav` component handles mobile navigation as a fixed bottom bar. `Layout` renders it and adds bottom padding so content clears the bar. Two page-level Tailwind class fixes handle the data-dense grid and tab layouts.
 

@@ -264,3 +264,18 @@ export interface RosterResponse {
   season: string;
   players: RosterPlayer[];
 }
+
+export interface ScheduleGame {
+  date: string;
+  opponent: string;
+  isHome: boolean;
+  status: string;
+  teamScore: number | null;
+  opponentScore: number | null;
+}
+
+export interface TeamScheduleResponse {
+  team: string;
+  season: string;
+  games: ScheduleGame[];
+}
