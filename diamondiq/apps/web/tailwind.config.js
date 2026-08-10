@@ -11,19 +11,23 @@ export default {
           secondary: '#3F464D',
           muted: '#626A72',
         },
+        // Canvas carries a green tint so white cards read as objects sitting on
+        // a surface, not as holes in an off-white page.
         canvas: {
-          DEFAULT: '#F7F8F5',
+          DEFAULT: '#E7EDE6',
           card: '#FFFFFF',
-          raised: '#ECEFE8',
+          raised: '#D8E2D7',
         },
         border: {
-          DEFAULT: '#DCE0D8',
-          strong: '#BEC4B9',
+          DEFAULT: '#C9D4C7',
+          strong: '#A3B3A1',
         },
         accent: {
           DEFAULT: '#005C3A',
           dark: '#00452C',
-          light: '#E8F5EF',
+          light: '#D6EDE2',
+          // Bright rung of the green ramp, for accent bars and chart strokes.
+          bright: '#12A06A',
         },
         hot: {
           DEFAULT: '#0B6B45',
@@ -71,9 +75,9 @@ export default {
         '3xl': '28px',
       },
       boxShadow: {
-        card: '0 1px 3px rgba(16, 20, 24, 0.06), 0 4px 16px rgba(16, 20, 24, 0.04)',
-        'card-hover': '0 4px 24px rgba(16, 20, 24, 0.1)',
-        dropdown: '0 8px 32px rgba(16, 20, 24, 0.12)',
+        card: '0 1px 2px rgba(6, 30, 20, 0.06), 0 6px 20px rgba(6, 30, 20, 0.07)',
+        'card-hover': '0 8px 30px rgba(6, 30, 20, 0.14)',
+        dropdown: '0 12px 36px rgba(6, 30, 20, 0.18)',
       },
       maxWidth: {
         '8xl': '1280px',

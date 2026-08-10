@@ -259,9 +259,9 @@ function generatePitcherConcerns(m: PitchingMetrics): string[] {
 
 export function buildHittingComparisonRows(
   statsA: HittingStats,
-  scoreA: number,
+  scoreA: number | undefined,
   statsB: HittingStats,
-  scoreB: number
+  scoreB: number | undefined
 ): ComparisonRow[] {
   const cmp = (a: number, b: number, lowerIsBetter = false): 'playerA' | 'playerB' | 'tied' => {
     if (lowerIsBetter) { a = -a; b = -b; }
@@ -275,7 +275,7 @@ export function buildHittingComparisonRows(
   const opsA = parseAverage(statsA.ops);
   const opsB = parseAverage(statsB.ops);
 
-  return [
+  const rows: ComparisonRow[] = [
     { label: 'Batting Avg', playerA: statsA.avg, playerB: statsB.avg, advantage: cmp(avgA, avgB) },
     { label: 'OPS', playerA: statsA.ops, playerB: statsB.ops, advantage: cmp(opsA, opsB) },
     { label: 'OBP', playerA: statsA.obp, playerB: statsB.obp, advantage: cmp(parseAverage(statsA.obp), parseAverage(statsB.obp)) },
@@ -284,15 +284,18 @@ export function buildHittingComparisonRows(
     { label: 'RBI', playerA: statsA.rbi, playerB: statsB.rbi, advantage: cmp(statsA.rbi, statsB.rbi) },
     { label: 'Strikeouts', playerA: statsA.strikeOuts, playerB: statsB.strikeOuts, advantage: cmp(statsA.strikeOuts, statsB.strikeOuts, true) },
     { label: 'Stolen Bases', playerA: statsA.stolenBases, playerB: statsB.stolenBases, advantage: cmp(statsA.stolenBases, statsB.stolenBases) },
-    { label: 'Hot/Cold Score', playerA: scoreA, playerB: scoreB, advantage: cmp(scoreA, scoreB) },
   ];
+  if (scoreA !== undefined && scoreB !== undefined) {
+    rows.push({ label: 'Hot/Cold Score', playerA: scoreA, playerB: scoreB, advantage: cmp(scoreA, scoreB) });
+  }
+  return rows;
 }
 
 export function buildPitchingComparisonRows(
   statsA: PitchingStats,
-  scoreA: number,
+  scoreA: number | undefined,
   statsB: PitchingStats,
-  scoreB: number
+  scoreB: number | undefined
 ): ComparisonRow[] {
   const cmp = (a: number, b: number, lowerIsBetter = false): 'playerA' | 'playerB' | 'tied' => {
     if (lowerIsBetter) { a = -a; b = -b; }
@@ -301,7 +304,7 @@ export function buildPitchingComparisonRows(
     return 'tied';
   };
 
-  return [
+  const rows: ComparisonRow[] = [
     { label: 'ERA', playerA: statsA.era, playerB: statsB.era, advantage: cmp(parseAverage(statsA.era), parseAverage(statsB.era), true) },
     { label: 'WHIP', playerA: statsA.whip, playerB: statsB.whip, advantage: cmp(parseAverage(statsA.whip), parseAverage(statsB.whip), true) },
     { label: 'Strikeouts', playerA: statsA.strikeOuts, playerB: statsB.strikeOuts, advantage: cmp(statsA.strikeOuts, statsB.strikeOuts) },
@@ -309,8 +312,11 @@ export function buildPitchingComparisonRows(
     { label: 'Wins', playerA: statsA.wins, playerB: statsB.wins, advantage: cmp(statsA.wins, statsB.wins) },
     { label: 'Innings Pitched', playerA: statsA.inningsPitched, playerB: statsB.inningsPitched, advantage: cmp(parseInnings(statsA.inningsPitched), parseInnings(statsB.inningsPitched)) },
     { label: 'Opp. Avg', playerA: statsA.avg, playerB: statsB.avg, advantage: cmp(parseAverage(statsA.avg), parseAverage(statsB.avg), true) },
-    { label: 'Hot/Cold Score', playerA: scoreA, playerB: scoreB, advantage: cmp(scoreA, scoreB) },
   ];
+  if (scoreA !== undefined && scoreB !== undefined) {
+    rows.push({ label: 'Hot/Cold Score', playerA: scoreA, playerB: scoreB, advantage: cmp(scoreA, scoreB) });
+  }
+  return rows;
 }
 
 export function determineWinner(
@@ -331,5 +337,24 @@ export function determineWinner(
     category: 'Overall Season Performance',
     playerId: isA ? idA : idB,
     reason: `${isA ? nameA : nameB} leads in ${isA ? aWins : bWins} of ${rows.length} statistical categories with a Hot/Cold score of ${isA ? scoreA : scoreB}.`,
+  };
+}
+
+export function determineCareerWinner(
+  rows: ComparisonRow[],
+  nameA: string,
+  idA: number,
+  nameB: string,
+  idB: number
+): { category: string; playerId: number; reason: string } | null {
+  const aWins = rows.filter((r) => r.advantage === 'playerA').length;
+  const bWins = rows.filter((r) => r.advantage === 'playerB').length;
+  if (aWins === bWins) return null;
+
+  const isA = aWins > bWins;
+  return {
+    category: 'Overall Career Performance',
+    playerId: isA ? idA : idB,
+    reason: `${isA ? nameA : nameB} leads in ${isA ? aWins : bWins} of ${rows.length} career statistical categories.`,
   };
 }

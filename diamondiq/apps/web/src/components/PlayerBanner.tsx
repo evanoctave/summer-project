@@ -3,6 +3,8 @@ import { Star } from 'lucide-react';
 import type { PlayerProfile, PlayerAnalysis, PerformanceStatus } from '../lib/types';
 import { teamColor, contrastText } from '../lib/teamColors';
 import { fmtDate } from '../lib/formatters';
+import { playerType } from '../lib/playerType';
+import Headshot from './Headshot';
 
 export interface SlashStat {
   label: string;
@@ -100,32 +102,11 @@ function ScoreRing({ score, status }: { score: number; status: PerformanceStatus
   );
 }
 
-function Headshot({ id, name }: { id: number; name: string }) {
-  const [failed, setFailed] = useState(false);
-  const initials = (() => {
-    const parts = name.trim().split(' ');
-    return parts.length >= 2
-      ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-      : name.slice(0, 2).toUpperCase();
-  })();
-
-  return (
-    <div
-      className="w-[86px] h-[86px] sm:w-[104px] sm:h-[104px] rounded-full flex-shrink-0 overflow-hidden
-                 bg-white/10 flex items-center justify-center ring-2 ring-white/25"
-    >
-      {failed ? (
-        <span className="font-display text-3xl font-extrabold text-white/90">{initials}</span>
-      ) : (
-        <img
-          src={`https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_213,q_auto:best/v1/people/${id}/headshot/67/current`}
-          alt={name}
-          className="w-full h-full object-cover object-top"
-          onError={() => setFailed(true)}
-        />
-      )}
-    </div>
-  );
+function initialsOf(name: string): string {
+  const parts = name.trim().split(' ');
+  return parts.length >= 2
+    ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+    : name.slice(0, 2).toUpperCase();
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -163,7 +144,13 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
 
       <div className="relative px-6 sm:px-9 pt-7 pb-6">
         <div className="flex items-start gap-5 sm:gap-7">
-          <Headshot id={profile.id} name={profile.fullName} />
+          <Headshot
+            id={profile.id}
+            name={profile.fullName}
+            sizeClass="w-[86px] h-[86px] sm:w-[104px] sm:h-[104px]"
+            className="bg-white/10 ring-2 ring-white/25"
+            fallback={<span className="font-display text-3xl font-extrabold text-white/90">{initialsOf(profile.fullName)}</span>}
+          />
 
           <div className="flex-1 min-w-0">
             {/* Team line */}
@@ -186,6 +173,11 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
                   </span>
                 </>
               )}
+              {/* Says which stat line this player is judged on — a pitcher's .000 average isn't a slump */}
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70
+                               px-2 py-0.5 rounded-full border border-white/25">
+                {playerType(profile.primaryPosition?.abbreviation)}
+              </span>
             </div>
 
             {/* Name — the loudest thing on the page */}

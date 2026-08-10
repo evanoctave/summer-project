@@ -6,13 +6,18 @@ import { HittingStats, PitchingStats, HittingGameLog, PitchingGameLog } from '..
 
 export const compareRouter = Router();
 
-// GET /api/compare?playerA=660271&playerB=605141&season=2026&group=hitting
+const statsToRecord = (s: HittingStats | PitchingStats): Record<string, string | number> =>
+  Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v as string | number]));
+
+// GET /api/compare?playerA=660271&playerB=605141&group=hitting&mode=season&season=2026
+// GET /api/compare?playerA=660271&playerB=605141&group=hitting&mode=career
 compareRouter.get('/', async (req: Request, res: Response) => {
   const schema = z.object({
     playerA: z.coerce.number().int().positive(),
     playerB: z.coerce.number().int().positive(),
-    season: z.string().default(new Date().getFullYear().toString()),
     group: z.enum(['hitting', 'pitching']).default('hitting'),
+    mode: z.enum(['season', 'career']).default('season'),
+    season: z.string().optional(),
   });
 
   const parsed = schema.safeParse(req.query);
@@ -21,15 +26,74 @@ compareRouter.get('/', async (req: Request, res: Response) => {
     return;
   }
 
-  const { playerA: idA, playerB: idB, season, group } = parsed.data;
+  const { playerA: idA, playerB: idB, group, mode } = parsed.data;
 
   try {
-    const [profileA, statsA, logsA, profileB, statsB, logsB] = await Promise.all([
+    const [profileA, profileB] = await Promise.all([
       playerService.getPlayerProfile(idA),
-      playerService.getPlayerStats(idA, season, group),
-      playerService.getPlayerGameLogs(idA, season, group, 15),
       playerService.getPlayerProfile(idB),
+    ]);
+
+    if (mode === 'career') {
+      const [careerA, careerB] = await Promise.all([
+        playerService.getPlayerCareerStats(idA, group),
+        playerService.getPlayerCareerStats(idB, group),
+      ]);
+
+      const comparisonRows = group === 'hitting'
+        ? analysisService.buildHittingComparisonRows(
+            careerA.stats as HittingStats, undefined,
+            careerB.stats as HittingStats, undefined
+          )
+        : analysisService.buildPitchingComparisonRows(
+            careerA.stats as PitchingStats, undefined,
+            careerB.stats as PitchingStats, undefined
+          );
+
+      const winner = careerA.hasData && careerB.hasData
+        ? analysisService.determineCareerWinner(comparisonRows, profileA.fullName, idA, profileB.fullName, idB)
+        : null;
+
+      res.json({
+        mode: 'career',
+        group,
+        playerA: {
+          id: idA, name: profileA.fullName, hasData: careerA.hasData,
+          seasonsPlayed: careerA.seasonsPlayed, firstSeason: careerA.firstSeason, lastSeason: careerA.lastSeason,
+          stats: careerA.hasData ? statsToRecord(careerA.stats) : null,
+        },
+        playerB: {
+          id: idB, name: profileB.fullName, hasData: careerB.hasData,
+          seasonsPlayed: careerB.seasonsPlayed, firstSeason: careerB.firstSeason, lastSeason: careerB.lastSeason,
+          stats: careerB.hasData ? statsToRecord(careerB.stats) : null,
+        },
+        winner,
+        comparisonRows: careerA.hasData && careerB.hasData ? comparisonRows : [],
+      });
+      return;
+    }
+
+    const season = parsed.data.season ?? new Date().getFullYear().toString();
+    const [statsA, statsB] = await Promise.all([
+      playerService.getPlayerStats(idA, season, group),
       playerService.getPlayerStats(idB, season, group),
+    ]);
+
+    if (!statsA.hasData || !statsB.hasData) {
+      res.json({
+        mode: 'season',
+        season,
+        group,
+        playerA: { id: idA, name: profileA.fullName, hasData: statsA.hasData, stats: null, hotColdScore: null },
+        playerB: { id: idB, name: profileB.fullName, hasData: statsB.hasData, stats: null, hotColdScore: null },
+        winner: null,
+        comparisonRows: [],
+      });
+      return;
+    }
+
+    const [logsA, logsB] = await Promise.all([
+      playerService.getPlayerGameLogs(idA, season, group, 15),
       playerService.getPlayerGameLogs(idB, season, group, 15),
     ]);
 
@@ -58,23 +122,17 @@ compareRouter.get('/', async (req: Request, res: Response) => {
       analysisA.hotColdScore, analysisB.hotColdScore
     );
 
-    const statsToRecord = (s: HittingStats | PitchingStats): Record<string, string | number> =>
-      Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v as string | number]));
-
     res.json({
+      mode: 'season',
       season,
       group,
       playerA: {
-        id: idA,
-        name: profileA.fullName,
-        stats: statsToRecord(statsA.stats),
-        hotColdScore: analysisA.hotColdScore,
+        id: idA, name: profileA.fullName, hasData: true,
+        stats: statsToRecord(statsA.stats), hotColdScore: analysisA.hotColdScore,
       },
       playerB: {
-        id: idB,
-        name: profileB.fullName,
-        stats: statsToRecord(statsB.stats),
-        hotColdScore: analysisB.hotColdScore,
+        id: idB, name: profileB.fullName, hasData: true,
+        stats: statsToRecord(statsB.stats), hotColdScore: analysisB.hotColdScore,
       },
       winner,
       comparisonRows,

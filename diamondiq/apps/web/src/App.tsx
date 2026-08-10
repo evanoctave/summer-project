@@ -11,6 +11,7 @@ import ComparePage from './pages/ComparePage';
 import LeadersPage from './pages/LeadersPage';
 import TeamRosterPage from './pages/TeamRosterPage';
 import WatchlistPage from './pages/WatchlistPage';
+import SchedulePage from './pages/SchedulePage';
 import type { StatGroup } from './lib/types';
 
 export default function App() {
@@ -35,11 +36,12 @@ export default function App() {
           <Route path="/leaders" element={<LeadersPage season={season} />} />
           <Route path="/teams/:teamId" element={<TeamRosterPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
         </Routes>
         <footer className="border-t border-border mt-12">
           <div className="max-w-8xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-ink">DiamondIQ</span>
+              <span className="font-semibold text-ink">Basevolytics&trade;</span>
               <span>·</span>
               <span>Unofficial educational resource</span>
           </div>

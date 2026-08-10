@@ -24,7 +24,7 @@ export async function fetchFromMlb<T>(
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'DiamondIQ/1.0 (educational project)',
+        'User-Agent': 'Basevolytics/1.0 (educational project)',
       },
     });
 

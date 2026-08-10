@@ -86,7 +86,7 @@ leadersRouter.get('/', async (req: Request, res: Response) => {
       ? allEntries.filter((e) => divisionTeams.includes(e.team?.abbreviation ?? ''))
       : allEntries;
 
-    const leaders = filtered.slice(0, 20).map((entry, i) => ({
+    const leaders = filtered.slice(0, 50).map((entry, i) => ({
       rank:     divisionTeams ? i + 1 : entry.rank,
       playerId: entry.person.id,
       name:     entry.person.fullName,

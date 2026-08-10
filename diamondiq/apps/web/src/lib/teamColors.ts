@@ -42,7 +42,7 @@ const TEAMS: Record<number, TeamColor> = {
   158: { dark: '#12284B', bright: '#FFC52F', abbr: 'MIL', name: 'Milwaukee Brewers' },
 };
 
-// Falls back to DiamondIQ's own green so free agents / missing teams still render.
+// Falls back to Basevolytics's own green so free agents / missing teams still render.
 const FALLBACK: TeamColor = { dark: '#1B2B24', bright: '#00A867', abbr: 'MLB', name: 'Free agent' };
 
 export function teamColor(teamId?: number): TeamColor {

@@ -190,21 +190,23 @@ export interface ComparisonRow {
   advantage: 'playerA' | 'playerB' | 'tied';
 }
 
+export interface ComparePlayerResult {
+  id: number;
+  name: string;
+  hasData: boolean;
+  seasonsPlayed?: number;
+  firstSeason?: string | null;
+  lastSeason?: string | null;
+  stats: Record<string, string | number> | null;
+  hotColdScore?: number | null;
+}
+
 export interface CompareResponse {
-  season: string;
+  mode: 'season' | 'career';
+  season?: string;
   group: 'hitting' | 'pitching';
-  playerA: {
-    id: number;
-    name: string;
-    stats: Record<string, string | number>;
-    hotColdScore: number;
-  };
-  playerB: {
-    id: number;
-    name: string;
-    stats: Record<string, string | number>;
-    hotColdScore: number;
-  };
+  playerA: ComparePlayerResult;
+  playerB: ComparePlayerResult;
   winner: {
     category: string;
     playerId: number;
@@ -261,4 +263,19 @@ export interface RosterResponse {
   teamId: number;
   season: string;
   players: RosterPlayer[];
+}
+
+export interface ScheduleGame {
+  date: string;
+  opponent: string;
+  isHome: boolean;
+  status: string;
+  teamScore: number | null;
+  opponentScore: number | null;
+}
+
+export interface TeamScheduleResponse {
+  team: string;
+  season: string;
+  games: ScheduleGame[];
 }

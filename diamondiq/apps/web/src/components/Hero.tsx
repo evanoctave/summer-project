@@ -14,18 +14,18 @@ const CHIPS = ['Shohei Ohtani', 'Mookie Betts', 'Aaron Judge'];
 const FEATURES = [
   {
     icon: <TrendingUp size={16} strokeWidth={2} />,
-    title: 'Recent-form scoring',
-    desc: 'Turn game logs into a simple Hot/Cold performance signal.',
+    title: 'HOT/COLD SIGNAL',
+    desc: 'Crams loads of data into a simple signal of performance.',
   },
   {
     icon: <BarChart3 size={16} strokeWidth={2} />,
-    title: 'Player comparisons',
-    desc: 'Compare two players across key hitting or pitching metrics.',
+    title: 'PLAYER COMPARISONS',
+    desc: 'Compare two players side-by-side, analytically and visually.',
   },
   {
     icon: <ArrowUpRight size={16} strokeWidth={2} />,
-    title: 'Clean trend charts',
-    desc: 'Visualize recent production without digging through box scores.',
+    title: 'TREND CHARTS',
+    desc: 'See where players are headed in the long run.',
   },
 ];
 
@@ -38,20 +38,20 @@ export default function Hero({ onPlayerSelect, selectedPlayerId }: Props) {
         {/* Left: copy + search */}
         <div className="flex flex-col">
           {/* Eyebrow */}
-          <span className="inline-flex items-center gap-1.5 text-accent text-xs font-semibold uppercase tracking-widest mb-5">
+          <span className="inline-flex items-center gap-1.5 text-accent text-xs font-semibold tracking-widest mb-5">
             <span className="w-4 h-px bg-accent" />
-            MLB performance analytics
+            Basevolytics™
           </span>
 
           {/* Headline */}
-          <h1 className="font-display font-extrabold uppercase text-ink mb-5
-                         text-[44px] sm:text-[60px] lg:text-[72px] leading-[0.92] tracking-[-0.01em]">
-            Read the form<br />before the<br />box score does.
+          <h1 className="font-display text-ink mb-5 font-extrabold
+                         text-[44px] sm:text-[60px] lg:text-[70px] leading-[0.92] tracking-[0.0em]">
+            MLB stats, <span className="text-accent">simplified</span>.
           </h1>
 
           {/* Sub */}
           <p className="text-base sm:text-lg text-ink-secondary leading-relaxed mb-8 max-w-[480px]">
-            DiamondIQ turns MLB player stats into clean dashboards,
+            Basevolytics&trade; turns MLB player stats into clean dashboards,
             recent-form scores, and side-by-side comparisons.
           </p>
 

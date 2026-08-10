@@ -10,6 +10,7 @@ import {
   PlayerSearchResult,
   PlayerProfile,
   PlayerSeasonStats,
+  PlayerCareerStats,
   PlayerGameLogs,
   HittingStats,
   PitchingStats,
@@ -131,6 +132,7 @@ export async function getPlayerStats(
       playerId,
       season,
       group,
+      hasData: false,
       stats: group === 'hitting' ? emptyHittingStats() : emptyPitchingStats(),
     };
   }
@@ -139,9 +141,42 @@ export async function getPlayerStats(
     playerId,
     season,
     group,
+    hasData: true,
     stats: group === 'hitting'
       ? normalizeHittingStats(split.stat)
       : normalizePitchingStats(split.stat),
+  };
+}
+
+// ─── Career stats ─────────────────────────────────────────────────────────────
+
+export async function getPlayerCareerStats(
+  playerId: number,
+  group: 'hitting' | 'pitching'
+): Promise<PlayerCareerStats> {
+  const [careerData, yearByYearData] = await Promise.all([
+    fetchFromMlb<MlbStatsResponse>(`/people/${playerId}/stats`, { stats: 'career', group }),
+    fetchFromMlb<MlbStatsResponse>(`/people/${playerId}/stats`, { stats: 'yearByYear', group }),
+  ]);
+
+  const seasons = [...new Set(
+    (yearByYearData.stats?.[0]?.splits ?? [])
+      .map((s) => s.season)
+      .filter((s): s is string => !!s)
+  )].sort();
+
+  const split = careerData.stats?.[0]?.splits?.[0];
+
+  return {
+    playerId,
+    group,
+    hasData: !!split,
+    seasonsPlayed: seasons.length,
+    firstSeason: seasons[0] ?? null,
+    lastSeason: seasons[seasons.length - 1] ?? null,
+    stats: split
+      ? (group === 'hitting' ? normalizeHittingStats(split.stat) : normalizePitchingStats(split.stat))
+      : (group === 'hitting' ? emptyHittingStats() : emptyPitchingStats()),
   };
 }
 
