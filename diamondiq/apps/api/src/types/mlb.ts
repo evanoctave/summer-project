@@ -7,15 +7,20 @@ export interface MlbPerson {
   lastName: string;
   primaryNumber?: string;
   birthDate?: string;
+  birthCity?: string;
+  birthStateProvince?: string;
+  birthCountry?: string;
   currentAge?: number;
   height?: string;
   weight?: number;
   active?: boolean;
+  draftYear?: number;
   currentTeam?: { id: number; name: string };
   primaryPosition?: { code: string; name: string; abbreviation: string };
   batSide?: { code: string; description: string };
   pitchHand?: { code: string; description: string };
   mlbDebutDate?: string;
+  stats?: MlbStatGroup[];
 }
 
 export interface MlbStatSplit {
@@ -24,8 +29,12 @@ export interface MlbStatSplit {
   team?: { id: number; name: string };
   opponent?: { id: number; name: string };
   isHome?: boolean;
+  isWin?: boolean;
   date?: string;
-  game?: { gamePk: number };
+  game?: { gamePk: number; gameNumber?: number; dayNight?: string };
+  numTeams?: number;
+  month?: number;
+  split?: { code: string; description: string; sortOrder?: number };
 }
 
 export interface MlbStatGroup {
@@ -47,12 +56,29 @@ export interface MlbSearchResponse {
   people?: MlbPerson[];
 }
 
-export interface MlbTeamRecord {
-  team: {id: number, name: string; abbreviation?: string};
+export interface MlbSplitRecord {
   wins: number;
   losses: number;
-  winningPercentage: number;
+  type: string;
+  pct: string;
+}
+
+export interface MlbTeamRecord {
+  team: { id: number; name: string; abbreviation?: string };
+  wins: number;
+  losses: number;
+  winningPercentage: string | number;
   divisionRank: string;
+  leagueRank?: string;
+  wildCardRank?: string;
+  gamesBack?: string;
+  wildCardGamesBack?: string;
+  streak?: { streakCode: string };
+  runsScored?: number;
+  runsAllowed?: number;
+  runDifferential?: number;
+  clinchIndicator?: string;
+  records?: { splitRecords?: MlbSplitRecord[] };
 }
 
 export interface MlbDivisionStanding {
@@ -62,4 +88,90 @@ export interface MlbDivisionStanding {
 
 export interface MlbStandingsResponse {
   records: MlbDivisionStanding[];
+}
+
+// ─── Schedule ────────────────────────────────────────────────────────────────
+
+export interface MlbScheduleTeamSide {
+  team: { id: number; name: string; abbreviation?: string };
+  score?: number;
+  isWinner?: boolean;
+  leagueRecord?: { wins: number; losses: number; pct: string };
+  probablePitcher?: { id: number; fullName: string };
+}
+
+export interface MlbScheduleGame {
+  gamePk: number;
+  gameDate: string;
+  officialDate: string;
+  gameType: string;
+  doubleHeader?: string;
+  gameNumber?: number;
+  seriesDescription?: string;
+  seriesGameNumber?: number;
+  gamesInSeries?: number;
+  dayNight?: string;
+  status: {
+    abstractGameState: string;
+    detailedState: string;
+    codedGameState?: string;
+    startTimeTBD?: boolean;
+    reason?: string;
+  };
+  teams: { home: MlbScheduleTeamSide; away: MlbScheduleTeamSide };
+  venue?: { id: number; name: string };
+  decisions?: {
+    winner?: { id: number; fullName: string };
+    loser?: { id: number; fullName: string };
+    save?: { id: number; fullName: string };
+  };
+  linescore?: {
+    currentInning?: number;
+    currentInningOrdinal?: string;
+    inningState?: string;
+    inningHalf?: string;
+    isTopInning?: boolean;
+    scheduledInnings?: number;
+    balls?: number;
+    strikes?: number;
+    outs?: number;
+    teams?: {
+      home?: { runs?: number; hits?: number; errors?: number };
+      away?: { runs?: number; hits?: number; errors?: number };
+    };
+  };
+}
+
+export interface MlbScheduleResponse {
+  totalGames: number;
+  dates: Array<{ date: string; games: MlbScheduleGame[] }>;
+}
+
+// ─── Teams ───────────────────────────────────────────────────────────────────
+
+export interface MlbTeam {
+  id: number;
+  name: string;
+  abbreviation?: string;
+  teamName?: string;
+  locationName?: string;
+  firstYearOfPlay?: string;
+  venue?: { id: number; name: string };
+  league?: { id: number; name: string };
+  division?: { id: number; name: string };
+}
+
+export interface MlbTeamsResponse {
+  teams: MlbTeam[];
+}
+
+export interface MlbRosterEntry {
+  person: MlbPerson;
+  jerseyNumber?: string;
+  position: { code: string; name: string; abbreviation: string; type?: string };
+  status: { code: string; description: string };
+}
+
+export interface MlbRosterResponse {
+  roster: MlbRosterEntry[];
 }

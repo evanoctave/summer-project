@@ -2,26 +2,42 @@ import type {
   PlayerSearchResult,
   PlayerProfile,
   PlayerSeasonStats,
+  PlayerCareer,
+  PlayerSplits,
   PlayerGameLogs,
   PlayerAnalysis,
   CompareResponse,
   StatGroup,
   LeadersResponse,
+  LeaderStatsMenu,
   StandingsResponse,
-  TeamStanding,
   RosterResponse,
+  TeamInfo,
+  TeamSeasonStats,
   TeamScheduleResponse,
+  ScoreboardResponse,
+  TrendingResponse,
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
 
-async function apiFetch<T>(path: string): Promise<T> {
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function apiFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE_URL}${path}`);
-  } catch {
-    throw new Error(
-      'Cannot connect to the Basevolytics API. Make sure the backend server is running on port 4000.'
+    res = await fetch(`${BASE_URL}${path}`, { signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new ApiError(
+      'Cannot connect to the Basevolytics API. Make sure the backend server is running on port 4000.',
+      0
     );
   }
 
@@ -33,28 +49,42 @@ async function apiFetch<T>(path: string): Promise<T> {
     } catch {
       // ignore parse error
     }
-    throw new Error(msg);
+    throw new ApiError(msg, res.status);
   }
 
   return res.json() as Promise<T>;
 }
 
+const qs = (params: Record<string, string | number | undefined>) => {
+  const p = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== '') p.set(k, String(v)); });
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
+// ─── Players ─────────────────────────────────────────────────────────────────
+
 export async function searchPlayers(
-  query: string
+  query: string,
+  signal?: AbortSignal
 ): Promise<{ query: string; results: PlayerSearchResult[] }> {
-  return apiFetch(`/api/players/search?q=${encodeURIComponent(query)}`);
+  return apiFetch(`/api/players/search${qs({ q: query })}`, signal);
 }
 
 export async function getPlayerProfile(playerId: number): Promise<PlayerProfile> {
   return apiFetch(`/api/players/${playerId}/profile`);
 }
 
-export async function getPlayerStats(
-  playerId: number,
-  season: string,
-  group: StatGroup
-): Promise<PlayerSeasonStats> {
-  return apiFetch(`/api/players/${playerId}/stats?season=${season}&group=${group}`);
+export async function getPlayerStats(playerId: number, season: string, group: StatGroup): Promise<PlayerSeasonStats> {
+  return apiFetch(`/api/players/${playerId}/stats${qs({ season, group })}`);
+}
+
+export async function getPlayerCareer(playerId: number, group: StatGroup): Promise<PlayerCareer> {
+  return apiFetch(`/api/players/${playerId}/career${qs({ group })}`);
+}
+
+export async function getPlayerSplits(playerId: number, season: string, group: StatGroup): Promise<PlayerSplits> {
+  return apiFetch(`/api/players/${playerId}/splits${qs({ season, group })}`);
 }
 
 export async function getPlayerGameLogs(
@@ -63,7 +93,7 @@ export async function getPlayerGameLogs(
   group: StatGroup,
   limit = 15
 ): Promise<PlayerGameLogs> {
-  return apiFetch(`/api/players/${playerId}/gamelogs?season=${season}&group=${group}&limit=${limit}`);
+  return apiFetch(`/api/players/${playerId}/gamelogs${qs({ season, group, limit })}`);
 }
 
 export async function getPlayerAnalysis(
@@ -72,8 +102,10 @@ export async function getPlayerAnalysis(
   group: StatGroup,
   limit = 15
 ): Promise<PlayerAnalysis> {
-  return apiFetch(`/api/players/${playerId}/analysis?season=${season}&group=${group}&limit=${limit}`);
+  return apiFetch(`/api/players/${playerId}/analysis${qs({ season, group, limit })}`);
 }
+
+// ─── Compare ─────────────────────────────────────────────────────────────────
 
 export type CompareMode = { mode: 'season'; season: string } | { mode: 'career' };
 
@@ -83,32 +115,61 @@ export async function comparePlayers(
   group: StatGroup,
   mode: CompareMode
 ): Promise<CompareResponse> {
-  const params = new URLSearchParams({ playerA: String(playerA), playerB: String(playerB), group, mode: mode.mode });
-  if (mode.mode === 'season') params.set('season', mode.season);
-  return apiFetch(`/api/compare?${params.toString()}`);
+  return apiFetch(`/api/compare${qs({
+    playerA, playerB, group, mode: mode.mode,
+    season: mode.mode === 'season' ? mode.season : undefined,
+  })}`);
+}
+
+// ─── Leaders ─────────────────────────────────────────────────────────────────
+
+export async function getLeaderStatsMenu(): Promise<LeaderStatsMenu> {
+  return apiFetch('/api/leaders/stats');
 }
 
 export async function getLeaders(
   group: StatGroup,
   stat: string,
   season: string,
-  division?: string
+  division?: string,
+  limit = 20
 ): Promise<LeadersResponse> {
-  const params = new URLSearchParams({ group, stat, season });
-  if (division && division !== 'All MLB') params.set('division', division);
-  return apiFetch(`/api/leaders?${params.toString()}`);
+  return apiFetch(`/api/leaders${qs({
+    group, stat, season, limit,
+    division: division && division !== 'All MLB' ? division : undefined,
+  })}`);
 }
 
-export async function getStandings(season:string):
-Promise<StandingsResponse> {
-  return apiFetch(`/api/standings?season=${encodeURIComponent(season)}`);
+// ─── Teams ───────────────────────────────────────────────────────────────────
+
+export async function getStandings(season: string): Promise<StandingsResponse> {
+  return apiFetch(`/api/standings${qs({ season })}`);
 }
 
-export async function getRoster(teamId: number, season: string):
-Promise<RosterResponse> {
-  return apiFetch(`/api/teams/${teamId}/roster?season=${encodeURIComponent(season)}`);
+export async function getTeam(teamId: number): Promise<TeamInfo> {
+  return apiFetch(`/api/teams/${teamId}`);
 }
 
-export async function getSchedule(teamName: string, season: string): Promise<TeamScheduleResponse> {
-  return apiFetch(`/api/schedule?team=${encodeURIComponent(teamName)}&season=${encodeURIComponent(season)}`);
+export async function getRoster(teamId: number, season: string): Promise<RosterResponse> {
+  return apiFetch(`/api/teams/${teamId}/roster${qs({ season })}`);
+}
+
+export async function getTeamStats(teamId: number, season: string): Promise<TeamSeasonStats> {
+  return apiFetch(`/api/teams/${teamId}/stats${qs({ season })}`);
+}
+
+// ─── Schedule ────────────────────────────────────────────────────────────────
+
+export async function getTeamSchedule(teamId: number, season: string, gameType: 'R' | 'P' = 'R'): Promise<TeamScheduleResponse> {
+  return apiFetch(`/api/schedule${qs({ teamId, season, gameType })}`);
+}
+
+export async function getScoreboard(date?: string): Promise<ScoreboardResponse> {
+  return apiFetch(`/api/schedule/scoreboard${qs({ date })}`);
+}
+
+// ─── Trending ────────────────────────────────────────────────────────────────
+
+export async function getTrending(season: string): Promise<TrendingResponse> {
+  return apiFetch(`/api/trending${qs({ season })}`);
 }

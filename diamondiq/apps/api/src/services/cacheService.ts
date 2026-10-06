@@ -3,7 +3,7 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-const TTL_MS = 5 * 60 * 1000; // 5 minutes
+export const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const store = new Map<string, CacheEntry<unknown>>();
 
 export function getCached<T>(key: string): T | null {
@@ -16,8 +16,8 @@ export function getCached<T>(key: string): T | null {
   return entry.data as T;
 }
 
-export function setCached<T>(key: string, data: T): void {
-  store.set(key, { data, expiresAt: Date.now() + TTL_MS });
+export function setCached<T>(key: string, data: T, ttlMs = DEFAULT_TTL_MS): void {
+  store.set(key, { data, expiresAt: Date.now() + ttlMs });
 }
 
 export function buildCacheKey(path: string, params?: Record<string, string>): string {
@@ -27,4 +27,13 @@ export function buildCacheKey(path: string, params?: Record<string, string>): st
     .map((k) => `${k}=${params[k]}`)
     .join('&');
   return `${path}?${sorted}`;
+}
+
+/** Memoize an async producer under `key` for `ttlMs`. */
+export async function cached<T>(key: string, ttlMs: number, produce: () => Promise<T>): Promise<T> {
+  const hit = getCached<T>(key);
+  if (hit !== null) return hit;
+  const data = await produce();
+  setCached(key, data, ttlMs);
+  return data;
 }

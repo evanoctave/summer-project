@@ -1,4 +1,4 @@
-import type { StatGroup } from './types'
+import type { StatGroup, PerformanceStatus } from './types'
 
 export type PlayerType = 'Pitcher' | 'Two-Way Player' | 'Designated Hitter' | 'Position Player'
 
@@ -22,4 +22,13 @@ export function resolveStatGroup(positionAbbr: string | undefined, requested: St
   const type = playerType(positionAbbr)
   if (type === 'Two-Way Player') return requested
   return type === 'Pitcher' ? 'pitching' : 'hitting'
+}
+
+/** Same bands as the API, for places that only have the number. */
+export function getHotColdStatusClient(score: number): PerformanceStatus {
+  if (score >= 80) return 'Hot'
+  if (score >= 60) return 'Warm'
+  if (score >= 40) return 'Neutral'
+  if (score >= 20) return 'Cold'
+  return 'Ice Cold'
 }

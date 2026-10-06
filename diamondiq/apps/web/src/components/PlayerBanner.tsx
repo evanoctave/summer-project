@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
-import type { PlayerProfile, PlayerAnalysis, PerformanceStatus } from '../lib/types';
+import type { PlayerProfile, PlayerAnalysis } from '../lib/types';
 import { teamColor, contrastText } from '../lib/teamColors';
 import { fmtDate } from '../lib/formatters';
 import { playerType } from '../lib/playerType';
 import Headshot from './Headshot';
+import ScoreRing from './ScoreRing';
 
 export interface SlashStat {
   label: string;
@@ -15,92 +17,12 @@ interface Props {
   profile: PlayerProfile;
   slash: SlashStat[];
   analysis: PlayerAnalysis | null;
+  season: string;
   isWatched: boolean;
   onToggleWatch: () => void;
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Counts from 0 to `target` once on mount. Snaps instantly under reduced motion. */
-function useCountUp(target: number, duration = 900): number {
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      setValue(target);
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      // ease-out cubic — fast start, settles on the number
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration]);
-
-  return value;
-}
-
-/** Status tints tuned for legibility on a dark team-colored banner. */
-const STATUS_DOT: Record<PerformanceStatus, string> = {
-  'Hot': '#4ADE80',
-  'Warm': '#FBBF24',
-  'Neutral': '#CBD5E1',
-  'Cold': '#FB7185',
-  'Ice Cold': '#F43F5E',
-};
-
-function ScoreRing({ score, status }: { score: number; status: PerformanceStatus }) {
-  const r = 42;
-  const circ = 2 * Math.PI * r;
-  const [drawn, setDrawn] = useState(prefersReducedMotion());
-  const shown = useCountUp(score);
-
-  useEffect(() => {
-    const t = setTimeout(() => setDrawn(true), 260);
-    return () => clearTimeout(t);
-  }, []);
-
-  const color = STATUS_DOT[status];
-
-  return (
-    <div className="flex flex-col items-center gap-2 flex-shrink-0">
-      <div className="relative">
-        <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden>
-          <circle cx="52" cy="52" r={r} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="7" />
-          <circle
-            cx="52" cy="52" r={r} fill="none"
-            stroke={color}
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={circ}
-            strokeDashoffset={drawn ? circ - (score / 100) * circ : circ}
-            transform="rotate(-90 52 52)"
-            style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1)' }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-display text-4xl font-extrabold text-white leading-none tabular-nums">
-            {shown}
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-        <span className="text-2xs font-bold uppercase tracking-[0.16em] text-white/90">
-          {status}
-        </span>
-      </div>
-      <span className="sr-only">Recent form score {score} out of 100</span>
-    </div>
-  );
-}
+const LOGO_URL = (id: number) => `https://www.mlbstatic.com/team-logos/${id}.svg`;
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(' ');
@@ -118,15 +40,23 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function PlayerBanner({ profile, slash, analysis, isWatched, onToggleWatch }: Props) {
+export default function PlayerBanner({ profile, slash, analysis, season, isWatched, onToggleWatch }: Props) {
   const team = teamColor(profile.currentTeam?.id);
+  const [popping, setPopping] = useState(false);
 
   const batLabel = profile.batSide === 'L' ? 'Left' : profile.batSide === 'R' ? 'Right' : profile.batSide === 'S' ? 'Switch' : profile.batSide;
   const throwLabel = profile.pitchHand === 'L' ? 'Left' : profile.pitchHand === 'R' ? 'Right' : profile.pitchHand;
+  const birthplace = [profile.birthCity, profile.birthStateProvince ?? profile.birthCountry].filter(Boolean).join(', ');
+
+  const handleWatch = () => {
+    setPopping(true);
+    onToggleWatch();
+    setTimeout(() => setPopping(false), 500);
+  };
 
   return (
     <section
-      className="relative rounded-3xl overflow-hidden animate-rise"
+      className="relative rounded-3xl overflow-hidden animate-rise shadow-card"
       style={{ backgroundColor: team.dark }}
     >
       {/* Team signature rule — the one place the bright color runs at full strength */}
@@ -142,25 +72,47 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
         <path d="M50 22 78 50 50 78 22 50 50 22Z" stroke="#fff" strokeOpacity="0.05" strokeWidth="1.5" />
       </svg>
 
+      {/* Club logo, ghosted into the background */}
+      {profile.currentTeam && (
+        <img
+          src={LOGO_URL(profile.currentTeam.id)}
+          alt=""
+          aria-hidden
+          className="absolute right-8 bottom-16 w-40 h-40 object-contain opacity-[0.07] pointer-events-none hidden lg:block animate-fade"
+          style={{ animationDelay: '300ms' }}
+          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+        />
+      )}
+
       <div className="relative px-6 sm:px-9 pt-7 pb-6">
         <div className="flex items-start gap-5 sm:gap-7">
-          <Headshot
-            id={profile.id}
-            name={profile.fullName}
-            sizeClass="w-[86px] h-[86px] sm:w-[104px] sm:h-[104px]"
-            className="bg-white/10 ring-2 ring-white/25"
-            fallback={<span className="font-display text-3xl font-extrabold text-white/90">{initialsOf(profile.fullName)}</span>}
-          />
+          <div className="animate-scale-in" style={{ animationDelay: '80ms' }}>
+            <Headshot
+              id={profile.id}
+              name={profile.fullName}
+              sizeClass="w-[86px] h-[86px] sm:w-[104px] sm:h-[104px]"
+              className="bg-white/10 ring-2 ring-white/25"
+              fallback={<span className="font-display text-3xl font-extrabold text-white/90">{initialsOf(profile.fullName)}</span>}
+            />
+          </div>
 
           <div className="flex-1 min-w-0">
             {/* Team line */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-1.5">
-              <span
-                className="font-display text-xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded"
-                style={{ backgroundColor: team.bright, color: contrastText(team.bright) }}
-              >
-                {team.abbr}
-              </span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-1.5 animate-rise" style={{ animationDelay: '60ms' }}>
+              {profile.currentTeam ? (
+                <Link
+                  to={`/teams/${profile.currentTeam.id}`}
+                  className="font-display text-xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded lift"
+                  style={{ backgroundColor: team.bright, color: contrastText(team.bright) }}
+                >
+                  {team.abbr}
+                </Link>
+              ) : (
+                <span className="font-display text-xs font-bold uppercase tracking-[0.16em] px-2 py-0.5 rounded"
+                  style={{ backgroundColor: team.bright, color: contrastText(team.bright) }}>
+                  FA
+                </span>
+              )}
               {/* Full club name is redundant next to the abbreviation on narrow screens */}
               <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.14em] text-white/80 truncate">
                 {profile.currentTeam?.name ?? 'Free agent'}
@@ -173,6 +125,12 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
                   </span>
                 </>
               )}
+              {profile.primaryNumber && (
+                <>
+                  <span className="text-white/25">·</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">#{profile.primaryNumber}</span>
+                </>
+              )}
               {/* Says which stat line this player is judged on — a pitcher's .000 average isn't a slump */}
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70
                                px-2 py-0.5 rounded-full border border-white/25">
@@ -182,28 +140,29 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
 
             {/* Name — the loudest thing on the page */}
             <h1 className="font-display font-extrabold uppercase text-white leading-[0.92] tracking-[-0.01em]
-                           text-[38px] sm:text-[56px] lg:text-[64px] break-words">
+                           text-[38px] sm:text-[56px] lg:text-[64px] break-words animate-rise" style={{ animationDelay: '120ms' }}>
               {profile.fullName}
             </h1>
 
             {profile.currentAge != null && (
-              <p className="text-xs text-white/70 mt-2 font-medium">
+              <p className="text-xs text-white/70 mt-2 font-medium animate-rise" style={{ animationDelay: '180ms' }}>
                 Age {profile.currentAge}
                 {profile.primaryPosition && ` · ${profile.primaryPosition.name}`}
+                {profile.active === false && ' · Retired'}
               </p>
             )}
           </div>
 
           <button
-            onClick={onToggleWatch}
+            onClick={handleWatch}
             aria-pressed={isWatched}
             aria-label={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
-            className="flex-shrink-0 p-2 -m-2 rounded-full transition-transform duration-150 hover:scale-110"
+            className="flex-shrink-0 p-2 -m-2 rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
           >
             <Star
               size={22}
               strokeWidth={2}
-              className="transition-colors duration-200"
+              className={`transition-colors duration-200 ${popping ? 'animate-pop' : ''}`}
               style={{
                 color: isWatched ? team.bright : 'rgba(255,255,255,0.4)',
                 fill: isWatched ? team.bright : 'transparent',
@@ -216,7 +175,7 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
         <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-end gap-3 sm:gap-5">
             {slash.map((s, i) => (
-              <div key={s.label} className="flex items-end gap-3 sm:gap-5">
+              <div key={s.label} className="flex items-end gap-3 sm:gap-5 animate-rise" style={{ animationDelay: `${220 + i * 70}ms` }}>
                 {i > 0 && (
                   <span className="font-display text-3xl sm:text-5xl font-light text-white/30 leading-none pb-1">
                     /
@@ -232,9 +191,16 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
                 </div>
               </div>
             ))}
+            {slash.length === 0 && (
+              <p className="text-sm text-white/70">No {season} stat line for this player.</p>
+            )}
           </div>
 
-          {analysis && <ScoreRing score={analysis.hotColdScore} status={analysis.status} />}
+          {analysis && analysis.hasData !== false && (
+            <div className="animate-scale-in" style={{ animationDelay: '320ms' }}>
+              <ScoreRing score={analysis.hotColdScore} status={analysis.status} trend={analysis.trend.direction} onDark />
+            </div>
+          )}
         </div>
       </div>
 
@@ -245,7 +211,7 @@ export default function PlayerBanner({ profile, slash, analysis, isWatched, onTo
           {profile.pitchHand && <Detail label="Throws" value={throwLabel!} />}
           {profile.height && <Detail label="Height" value={profile.height} />}
           {profile.weight && <Detail label="Weight" value={`${profile.weight} lbs`} />}
-          {profile.birthDate && <Detail label="Born" value={fmtDate(profile.birthDate)} />}
+          {profile.birthDate && <Detail label="Born" value={birthplace ? `${fmtDate(profile.birthDate)} · ${birthplace}` : fmtDate(profile.birthDate)} />}
           {profile.mlbDebutDate && <Detail label="MLB Debut" value={fmtDate(profile.mlbDebutDate)} />}
         </div>
       </div>
