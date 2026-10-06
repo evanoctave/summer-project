@@ -4,18 +4,48 @@ import { fetchFromMlb } from '../services/mlbApi';
 
 export const leadersRouter = Router();
 
-const STAT_MAP: Record<string, string> = {
-  avg:        'battingAverage',
-  homeRuns:   'homeRuns',
-  rbi:        'runsBattedIn',
-  ops:        'onBasePlusSlugging',
-  era:        'earnedRunAverage',
-  strikeOuts: 'strikeouts',
-  whip:       'walksAndHitsPerInningPitched',
+interface StatDef {
+  /** MLB `leaderCategories` name. */
+  category: string;
+  label: string;
+  /** Saves/holds leaders are relievers, who never reach "qualified" innings. */
+  pool?: 'Qualified' | 'All';
+}
+
+export const HITTING_LEADER_STATS: Record<string, StatDef> = {
+  avg:        { category: 'battingAverage',     label: 'AVG' },
+  homeRuns:   { category: 'homeRuns',           label: 'HR' },
+  rbi:        { category: 'runsBattedIn',       label: 'RBI' },
+  ops:        { category: 'onBasePlusSlugging', label: 'OPS' },
+  obp:        { category: 'onBasePercentage',   label: 'OBP' },
+  slg:        { category: 'sluggingPercentage', label: 'SLG' },
+  hits:       { category: 'hits',               label: 'H' },
+  runs:       { category: 'runs',               label: 'R' },
+  doubles:    { category: 'doubles',            label: '2B' },
+  triples:    { category: 'triples',            label: '3B' },
+  stolenBases:{ category: 'stolenBases',        label: 'SB' },
+  walks:      { category: 'walks',              label: 'BB' },
+  totalBases: { category: 'totalBases',         label: 'TB' },
+};
+
+export const PITCHING_LEADER_STATS: Record<string, StatDef> = {
+  era:        { category: 'earnedRunAverage',              label: 'ERA' },
+  strikeOuts: { category: 'strikeouts',                    label: 'K' },
+  whip:       { category: 'walksAndHitsPerInningPitched',  label: 'WHIP' },
+  wins:       { category: 'wins',                          label: 'W' },
+  saves:      { category: 'saves',                         label: 'SV', pool: 'All' },
+  inningsPitched: { category: 'inningsPitched',            label: 'IP' },
+  kPer9:      { category: 'strikeoutsPer9Inn',             label: 'K/9' },
+  bbPer9:     { category: 'walksPer9Inn',                  label: 'BB/9' },
+  kbb:        { category: 'strikeoutWalkRatio',            label: 'K/BB' },
+  oppAvg:     { category: 'battingAverage',                label: 'OPP AVG' },
+  winPct:     { category: 'winPercentage',                 label: 'W%' },
+  completeGames: { category: 'completeGames',              label: 'CG' },
+  shutouts:   { category: 'shutouts',                      label: 'SHO' },
 };
 
 export function toLeaderCategory(stat: string): string {
-  return STAT_MAP[stat] ?? stat;
+  return HITTING_LEADER_STATS[stat]?.category ?? PITCHING_LEADER_STATS[stat]?.category ?? stat;
 }
 
 const DIVISION_TEAMS: Record<string, string[]> = {
@@ -49,13 +79,21 @@ interface MlbLeadersResponse {
   }>;
 }
 
-// GET /api/leaders?group=hitting&stat=avg&season=2026&division=NL+West
+// GET /api/leaders/stats — the stat menu, so the UI never hardcodes it
+leadersRouter.get('/stats', (_req: Request, res: Response) => {
+  const toList = (defs: Record<string, StatDef>) =>
+    Object.entries(defs).map(([value, d]) => ({ value, label: d.label }));
+  res.json({ hitting: toList(HITTING_LEADER_STATS), pitching: toList(PITCHING_LEADER_STATS), divisions: ['All MLB', ...Object.keys(DIVISION_TEAMS)] });
+});
+
+// GET /api/leaders?group=hitting&stat=avg&season=2026&division=NL+West&limit=20
 leadersRouter.get('/', async (req: Request, res: Response) => {
   const schema = z.object({
     season:   z.string().default(new Date().getFullYear().toString()),
     group:    z.enum(['hitting', 'pitching']).default('hitting'),
     stat:     z.string().default('avg'),
     division: z.string().optional(),
+    limit:    z.coerce.number().min(5).max(100).default(20),
   });
 
   const parsed = schema.safeParse(req.query);
@@ -64,19 +102,23 @@ leadersRouter.get('/', async (req: Request, res: Response) => {
     return;
   }
 
-  const { group, stat, season, division } = parsed.data;
-  const leaderCategory = toLeaderCategory(stat);
-  const divisionTeams = division ? DIVISION_TEAMS[division] : null;
+  const { group, stat, season, division, limit } = parsed.data;
+  const def = (group === 'hitting' ? HITTING_LEADER_STATS : PITCHING_LEADER_STATS)[stat];
+  if (!def) {
+    res.status(400).json({ message: `Unknown ${group} stat "${stat}".` });
+    return;
+  }
+  const divisionTeams = division && division !== 'All MLB' ? DIVISION_TEAMS[division] : null;
 
   try {
     const data = await fetchFromMlb<MlbLeadersResponse>('/stats/leaders', {
-      leaderCategories: leaderCategory,
+      leaderCategories: def.category,
       season,
       sportId: '1',
       statGroup: group,
-      playerPool: 'Qualified',
+      playerPool: def.pool ?? 'Qualified',
       leaderGameTypes: 'R',
-      limit: divisionTeams ? '150' : '20',
+      limit: divisionTeams ? '200' : String(limit),
       hydrate: 'person,team',
     });
 
@@ -86,16 +128,17 @@ leadersRouter.get('/', async (req: Request, res: Response) => {
       ? allEntries.filter((e) => divisionTeams.includes(e.team?.abbreviation ?? ''))
       : allEntries;
 
-    const leaders = filtered.slice(0, 50).map((entry, i) => ({
+    const leaders = filtered.slice(0, limit).map((entry, i) => ({
       rank:     divisionTeams ? i + 1 : entry.rank,
       playerId: entry.person.id,
       name:     entry.person.fullName,
+      teamId:   entry.team?.id ?? null,
       team:     entry.team?.abbreviation ?? entry.team?.name ?? '—',
       position: entry.person.primaryPosition?.abbreviation ?? '—',
       value:    entry.value,
     }));
 
-    res.json({ group, stat, season, division: division ?? 'All MLB', leaders });
+    res.json({ group, stat, label: def.label, season, division: division ?? 'All MLB', leaders });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Failed to fetch leaders.';
     res.status(502).json({ message: msg });
