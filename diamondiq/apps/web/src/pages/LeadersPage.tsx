@@ -1,66 +1,78 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { getLeaders } from '../lib/api'
-import LoadingState from '../components/LoadingState'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { getLeaders, getLeaderStatsMenu } from '../lib/api'
+import { SkeletonTable } from '../components/LoadingState'
 import ErrorState from '../components/ErrorState'
-import type { LeaderEntry, StatGroup } from '../lib/types'
+import Tabs from '../components/Tabs'
+import Segmented from '../components/Segmented'
+import Headshot from '../components/Headshot'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { teamColor } from '../lib/teamColors'
+import type { LeaderEntry, LeaderStatsMenu, StatGroup } from '../lib/types'
 
-const HITTING_STATS = [
-  { label: 'AVG', value: 'avg' },
-  { label: 'HR', value: 'homeRuns' },
-  { label: 'RBI', value: 'rbi' },
-  { label: 'OPS', value: 'ops' },
-]
+const FALLBACK_MENU: LeaderStatsMenu = {
+  hitting: [
+    { value: 'avg', label: 'AVG' }, { value: 'homeRuns', label: 'HR' }, { value: 'rbi', label: 'RBI' }, { value: 'ops', label: 'OPS' },
+  ],
+  pitching: [
+    { value: 'era', label: 'ERA' }, { value: 'strikeOuts', label: 'K' }, { value: 'whip', label: 'WHIP' },
+  ],
+  divisions: ['All MLB', 'AL East', 'AL Central', 'AL West', 'NL East', 'NL Central', 'NL West'],
+}
 
-const PITCHING_STATS = [
-  { label: 'ERA', value: 'era' },
-  { label: 'K', value: 'strikeOuts' },
-  { label: 'WHIP', value: 'whip' },
-]
-
-const DIVISIONS = ['All MLB', 'AL East', 'AL Central', 'AL West', 'NL East', 'NL Central', 'NL West']
-
-const AVATAR_URL = (id: number) =>
-  `https://img.mlbstatic.com/mlb-photos/image/upload/w_213,q_auto:best/v1/people/${id}/headshot/silo/current.png`
+const parseVal = (v: string) => parseFloat(v.replace(/^\./, '0.')) || 0
 
 export default function LeadersPage({ season }: { season: string }) {
   const navigate = useNavigate()
-  const [group, setGroup] = useState<StatGroup>('hitting')
-  const [stat, setStat] = useState('avg')
-  const [division, setDivision] = useState('All MLB')
+  const [params, setParams] = useSearchParams()
+  const [menu, setMenu] = useState<LeaderStatsMenu>(FALLBACK_MENU)
+  const group = (params.get('group') as StatGroup) || 'hitting'
+  const stat = params.get('stat') || (group === 'hitting' ? 'avg' : 'era')
+  const division = params.get('division') || 'All MLB'
+  const limit = Number(params.get('limit')) === 50 ? 50 : 20
   const [leaders, setLeaders] = useState<LeaderEntry[]>([])
-  const [isLoading, setIsLoading] = useState(false)
+  const [label, setLabel] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useDocumentTitle(`${season} League Leaders`)
+
+  const update = (patch: Record<string, string>) =>
+    setParams((p) => { Object.entries(patch).forEach(([k, v]) => p.set(k, v)); return p }, { replace: true })
+
+  useEffect(() => {
+    getLeaderStatsMenu().then(setMenu).catch(() => { /* keep fallback */ })
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
     setError(null)
-    getLeaders(group, stat, season, division)
-      .then((data) => { if (!cancelled) setLeaders(data.leaders) })
+    getLeaders(group, stat, season, division, limit)
+      .then((data) => { if (!cancelled) { setLeaders(data.leaders); setLabel(data.label) } })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load leaders.')
       })
       .finally(() => { if (!cancelled) setIsLoading(false) })
     return () => { cancelled = true }
-  }, [group, stat, season, division])
+  }, [group, stat, season, division, limit, reloadKey])
 
   function handleGroupChange(next: StatGroup) {
-    setGroup(next)
-    setStat(next === 'hitting' ? 'avg' : 'era')
+    update({ group: next, stat: next === 'hitting' ? 'avg' : 'era' })
   }
 
-  const statOptions = group === 'hitting' ? HITTING_STATS : PITCHING_STATS
+  const statOptions = group === 'hitting' ? menu.hitting : menu.pitching
   const activeStat = statOptions.find((s) => s.value === stat)
-
-  const tabClass = (g: StatGroup) =>
-    `px-6 py-3 text-sm font-semibold capitalize transition-colors duration-150 border-b-2 -mb-px ${group === g ? 'border-accent text-accent' : 'border-transparent text-ink-muted hover:text-ink'}`
-
-  const pillClass = (s: string) =>
-    `px-5 py-2 rounded-full text-sm font-semibold transition-all duration-150 border ${stat === s ? 'bg-accent text-white border-accent' : 'bg-canvas-card text-ink-secondary border-border hover:border-border-strong'}`
-
-  const divPillClass = (d: string) =>
-    `px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 border ${division === d ? 'bg-accent text-white border-accent' : 'bg-canvas-card text-ink-muted border-border hover:border-border-strong hover:text-ink-secondary'}`
+  const max = leaders.length > 0 ? Math.max(...leaders.map((l) => parseVal(l.value))) : 0
+  const lowerIsBetter = ['era', 'whip', 'bbPer9', 'oppAvg'].includes(stat)
+  const min = leaders.length > 0 ? Math.min(...leaders.map((l) => parseVal(l.value))) : 0
+  const barWidth = (v: string) => {
+    const n = parseVal(v)
+    if (max === 0) return 0
+    if (lowerIsBetter) return max === min ? 100 : Math.max(8, (1 - (n - min) / (max - min)) * 100 * 0.9 + 10)
+    return Math.max(8, (n / max) * 100)
+  }
 
   return (
     <div className="max-w-8xl mx-auto px-5 sm:px-8 py-10">
@@ -68,79 +80,104 @@ export default function LeadersPage({ season }: { season: string }) {
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase text-ink leading-none">
           League Leaders
         </h1>
-        <p className="text-sm text-ink-muted mt-2">{season} season · top 20 qualified</p>
+        <p className="text-sm text-ink-muted mt-2">{season} season · qualified players · {division}</p>
       </div>
 
-      <div className="card p-6">
-        {/* Tabs + stat pills */}
-        <div className="flex 
-  flex-col sm:flex-row 
-  sm:items-end 
-  sm:justify-between border-b 
-  border-border mb-4">
-          <div className="flex">
-            {(['hitting', 'pitching'] as StatGroup[]).map((g) => (
-              <button key={g} onClick={() => handleGroupChange(g)} className={tabClass(g)}>
-                {g}
-              </button>
-            ))}
-          </div>
-          <div className="flex gap-2 py-3 flex-wrap">
+      <div className="card overflow-hidden animate-rise" style={{ animationDelay: '80ms' }}>
+        <div className="px-6 pt-4">
+          <Tabs
+            tabs={[{ key: 'hitting', label: 'Hitting' }, { key: 'pitching', label: 'Pitching' }]}
+            value={group}
+            onChange={handleGroupChange}
+          />
+        </div>
+
+        <div className="px-6 py-4 flex flex-col gap-3 border-b border-border">
+          <div className="flex gap-2 flex-wrap" role="group" aria-label="Stat">
             {statOptions.map((s) => (
-              <button key={s.value} onClick={() => setStat(s.value)} className={pillClass(s.value)}>
+              <button key={s.value} onClick={() => update({ stat: s.value })} aria-pressed={stat === s.value} className="pill">
                 {s.label}
               </button>
             ))}
           </div>
+          <div className="flex gap-2 flex-wrap items-center justify-between">
+            <div className="flex gap-2 flex-wrap" role="group" aria-label="Division">
+              {menu.divisions.map((d) => (
+                <button key={d} onClick={() => update({ division: d })} aria-pressed={division === d} className="pill text-2xs py-1 px-3">
+                  {d}
+                </button>
+              ))}
+            </div>
+            <Segmented
+              options={[{ value: '20', label: 'Top 20' }, { value: '50', label: 'Top 50' }]}
+              value={String(limit)}
+              onChange={(v) => update({ limit: v })}
+              ariaLabel="How many"
+            />
+          </div>
         </div>
 
-        {/* Division pills */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {DIVISIONS.map((d) => (
-            <button key={d} onClick={() => setDivision(d)} className={divPillClass(d)}>
-              {d}
-            </button>
-          ))}
-        </div>
-
-        {isLoading && <LoadingState message="Loading leaders..." />}
+        {isLoading && <div className="p-4"><SkeletonTable rows={10} cols={4} /></div>}
 
         {!isLoading && error && (
-          <ErrorState message={error} onRetry={() => setStat(stat)} />
+          <div className="p-6"><ErrorState message={error} onRetry={() => setReloadKey((k) => k + 1)} /></div>
         )}
 
         {!isLoading && !error && (
-          <table className="w-full">
+          <table className="w-full stagger-rows" key={`${group}-${stat}-${division}-${limit}`}>
             <thead>
-              <tr className="border-b-2 border-border">
-                <th className="text-left py-2 px-3 text-2xs uppercase tracking-widest text-ink-muted font-semibold w-10">#</th>
-                <th className="text-left py-2 px-3 text-2xs uppercase tracking-widest text-ink-muted font-semibold">Player</th>
-                <th className="text-right py-2 px-3 text-2xs uppercase tracking-widest text-accent font-semibold">{activeStat?.label} ↓</th>
+              <tr className="border-b-2 border-border bg-canvas">
+                <th className="text-left py-2.5 px-4 text-2xs uppercase tracking-widest text-ink-muted font-semibold w-12">#</th>
+                <th className="text-left py-2.5 px-3 text-2xs uppercase tracking-widest text-ink-muted font-semibold">Player</th>
+                <th className="text-right py-2.5 px-5 text-2xs uppercase tracking-widest text-accent font-semibold">{activeStat?.label ?? label}</th>
               </tr>
             </thead>
             <tbody>
-              {leaders.map((entry) => (
-                <tr key={entry.playerId} onClick={() => navigate(`/player/${entry.playerId}`)} className="border-b border-border/50 cursor-pointer hover:bg-canvas-raised transition-colors duration-100">
-                  <td className="py-3 px-3 font-display text-base font-bold text-ink-muted tabular-nums">{entry.rank}</td>
-                  <td className="py-3 px-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={AVATAR_URL(entry.playerId)}
-                        alt={entry.name}
-                        className="w-10 h-10 rounded-full object-cover object-top bg-canvas-raised border border-border"
-                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-                      />
-                      <div>
-                        <div className="font-semibold text-ink text-sm">{entry.name}</div>
-                        <div className="text-xs text-ink-muted">{entry.team} · {entry.position}</div>
+              {leaders.map((entry, i) => {
+                const team = teamColor(entry.teamId ?? undefined)
+                const first = i === 0
+                return (
+                  <tr
+                    key={`${entry.playerId}-${entry.rank}`}
+                    onClick={() => navigate(`/player/${entry.playerId}`)}
+                    className={`border-b border-border/50 cursor-pointer hover:bg-canvas-raised transition-colors duration-150 ${first ? 'bg-accent-light/40' : ''}`}
+                    style={{ ['--i' as string]: Math.min(i, 24) }}
+                  >
+                    <td className={`py-2.5 px-4 font-display text-xl font-bold tabular-nums ${first ? 'text-accent' : 'text-ink-muted'}`}>{entry.rank}</td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center gap-3">
+                        <Headshot
+                          id={entry.playerId}
+                          name={entry.name}
+                          sizeClass="w-10 h-10"
+                          className="bg-canvas-raised border border-border"
+                          fallback={<span className="text-2xs font-bold text-white w-full h-full flex items-center justify-center" style={{ backgroundColor: team.dark }}>{team.abbr}</span>}
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-ink text-sm truncate">{entry.name}</div>
+                          <div className="text-xs text-ink-muted flex items-center gap-1.5">
+                            <span className="font-display font-bold" style={{ color: team.dark }}>{entry.team}</span>
+                            <span>·</span>
+                            <span>{entry.position}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3 text-right font-display font-bold text-accent text-2xl tabular-nums">
-                    {entry.value}
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-2.5 px-5 text-right">
+                      <div className="relative inline-block min-w-[120px] sm:min-w-[180px]">
+                        <span
+                          className="absolute right-0 top-1/2 -translate-y-1/2 h-7 rounded-md bar-fill bar-fill-right"
+                          style={{ width: `${barWidth(entry.value)}%`, backgroundColor: first ? '#D6EDE2' : '#EEF2EC', ['--bar-delay' as string]: `${i * 30}ms` }}
+                          aria-hidden
+                        />
+                        <span className={`relative font-display font-bold text-2xl tabular-nums pr-2 ${first ? 'text-accent' : 'text-ink'}`}>
+                          {entry.value}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
               {leaders.length === 0 && (
                 <tr>
                   <td colSpan={3} className="py-10 text-center text-ink-muted text-sm">No qualified players found for this filter.</td>

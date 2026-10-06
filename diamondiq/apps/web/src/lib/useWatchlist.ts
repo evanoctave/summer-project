@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 export interface WatchlistPlayer {
     playerId: number;
     name: string;
     team: string;
+    teamId?: number;
     position: string;
 }
 
 const STORAGE_KEY = 'Basevolytics_watchlist';
+const EVENT = 'basevolytics:watchlist';
 
 function load(): WatchlistPlayer[] {
     try {
@@ -18,25 +20,39 @@ function load(): WatchlistPlayer[] {
 }
 
 function save(players: WatchlistPlayer[]) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    } catch {
+        // Private mode or quota: the in-memory list still works for this session.
+    }
+    window.dispatchEvent(new Event(EVENT));
 }
 
+/** Watchlist stored per browser. Every mounted hook stays in sync. */
 export function useWatchlist() {
     const [watchlist, setWatchlist] = useState<WatchlistPlayer[]>(load);
 
     useEffect(() => {
-        save(watchlist);
-    }, [watchlist]);
+        const sync = () => setWatchlist(load());
+        window.addEventListener(EVENT, sync);
+        window.addEventListener('storage', sync);
+        return () => {
+            window.removeEventListener(EVENT, sync);
+            window.removeEventListener('storage', sync);
+        };
+    }, []);
 
-    function toggle(player: WatchlistPlayer) {
-        setWatchlist((prev) =>
-        prev.some((p) => p.playerId === player.playerId) ? prev.filter((p) => p.playerId !== player.playerId) : [...prev, player]
-        );
-    }
+    const toggle = useCallback((player: WatchlistPlayer) => {
+        const current = load();
+        const next = current.some((p) => p.playerId === player.playerId)
+            ? current.filter((p) => p.playerId !== player.playerId)
+            : [...current, player];
+        save(next);
+        setWatchlist(next);
+    }, []);
 
-    function isWatched(playerId: number): boolean {
-        return watchlist.some((p) => p.playerId === playerId);
-    }
+    const isWatched = useCallback((playerId: number): boolean =>
+        watchlist.some((p) => p.playerId === playerId), [watchlist]);
 
     return { watchlist, toggle, isWatched };
 }

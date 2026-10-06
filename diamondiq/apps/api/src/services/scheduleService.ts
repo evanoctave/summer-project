@@ -67,16 +67,17 @@ function stateOf(g: MlbScheduleGame): GameState {
   return 'other';
 }
 
-function side(g: MlbScheduleGame, which: 'home' | 'away'): ScoreboardSide {
+function side(g: MlbScheduleGame, which: 'home' | 'away', state: GameState): ScoreboardSide {
   const s = g.teams[which];
   const ls = g.linescore?.teams?.[which];
+  const started = state === 'live' || state === 'final';
   return {
     teamId: s.team.id,
     name: s.team.name,
     abbr: s.team.abbreviation ?? TEAM_ABBR[s.team.id] ?? s.team.name.slice(0, 3).toUpperCase(),
-    runs: ls?.runs ?? s.score ?? null,
-    hits: ls?.hits ?? null,
-    errors: ls?.errors ?? null,
+    runs: started ? ls?.runs ?? s.score ?? null : null,
+    hits: started ? ls?.hits ?? null : null,
+    errors: started ? ls?.errors ?? null : null,
     record: s.leagueRecord ? `${s.leagueRecord.wins}-${s.leagueRecord.losses}` : null,
     isWinner: s.isWinner ?? false,
     probablePitcher: s.probablePitcher ? { id: s.probablePitcher.id, name: s.probablePitcher.fullName } : null,
@@ -100,8 +101,8 @@ function toScoreboardGame(g: MlbScheduleGame): ScoreboardGame {
     inningState: state === 'live' ? g.linescore?.inningState ?? null : null,
     isTopInning: state === 'live' ? g.linescore?.isTopInning ?? null : null,
     outs: state === 'live' ? g.linescore?.outs ?? null : null,
-    home: side(g, 'home'),
-    away: side(g, 'away'),
+    home: side(g, 'home', state),
+    away: side(g, 'away', state),
     decisions: {
       winner: g.decisions?.winner?.fullName ?? null,
       loser: g.decisions?.loser?.fullName ?? null,
@@ -134,8 +135,12 @@ export async function getTeamSchedule(teamId: number, season: string, gameType =
     hydrate: 'team',
   });
 
-  const games = (data.dates ?? [])
-    .flatMap((d) => d.games)
+  // The feed can list a game twice (rescheduled / suspended entries); keep the
+  // last copy, which carries the final status.
+  const byPk = new Map<number, MlbScheduleGame>();
+  for (const g of (data.dates ?? []).flatMap((d) => d.games)) byPk.set(g.gamePk, g);
+
+  const games = [...byPk.values()]
     .map((g): TeamScheduleGame => {
       const isHome = g.teams.home.team.id === teamId;
       const us = isHome ? g.teams.home : g.teams.away;
@@ -164,7 +169,8 @@ export async function getTeamSchedule(teamId: number, season: string, gameType =
         series: g.seriesDescription && g.seriesDescription !== 'Regular Season' ? g.seriesDescription : null,
       };
     })
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+    // Official date first: a 10 pm Pacific game starts "tomorrow" in UTC.
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
 
   return { teamId, season, games };
 }

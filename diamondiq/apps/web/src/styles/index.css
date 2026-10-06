@@ -3,6 +3,19 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* One easing vocabulary for the whole product. `out` settles things into
+       place; `spring` is for playful confirmations (stars, badges). */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 150ms;
+    --dur-base: 300ms;
+    --dur-slow: 600ms;
+    --shadow-card: 0 1px 2px rgba(6, 30, 20, 0.06), 0 6px 20px rgba(6, 30, 20, 0.07);
+    --shadow-hover: 0 10px 34px rgba(6, 30, 20, 0.16);
+  }
+
   *, *::before, *::after {
     box-sizing: border-box;
   }
@@ -31,7 +44,7 @@
   }
 
   /* Numbers align in columns without hand-tuning every table cell. */
-  .font-mono, table {
+  .font-mono, table, .tabular {
     font-variant-numeric: tabular-nums;
   }
 
@@ -45,12 +58,29 @@
   ::-webkit-scrollbar-track { background: #D8E2D7; }
   ::-webkit-scrollbar-thumb { background: #7FA491; border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: #005C3A; }
+
+  ::selection { background: #D6EDE2; color: #00452C; }
 }
 
 @layer components {
   /* Card primitive */
   .card {
     @apply bg-canvas-card border border-border rounded-2xl shadow-card;
+  }
+
+  /* Card that reacts to the pointer: lifts, deepens its shadow. */
+  .card-interactive {
+    @apply card cursor-pointer;
+    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .card-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    border-color: #A3B3A1;
+  }
+  .card-interactive:active {
+    transform: translateY(-1px) scale(0.995);
+    transition-duration: var(--dur-fast);
   }
 
   /* Section wrapper */
@@ -71,41 +101,106 @@
   /* Primary button */
   .btn-primary {
     @apply inline-flex items-center gap-2 bg-accent text-white px-5 py-2.5 rounded-full font-semibold text-sm
-           hover:bg-accent-dark transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40
+           hover:bg-accent-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40
            disabled:opacity-40 disabled:cursor-not-allowed;
+    transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
   }
+  .btn-primary:not(:disabled):hover { box-shadow: 0 6px 18px rgba(0, 92, 58, 0.28); transform: translateY(-1px); }
+  .btn-primary:not(:disabled):active { transform: translateY(0) scale(0.97); box-shadow: none; }
 
   /* Secondary button */
   .btn-secondary {
     @apply inline-flex items-center gap-2 bg-canvas-card text-ink border border-border px-5 py-2.5 rounded-full
-           font-semibold text-sm hover:bg-canvas hover:border-border-strong transition-all duration-150
+           font-semibold text-sm hover:bg-canvas hover:border-border-strong
            focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
   }
+  .btn-secondary:active { transform: scale(0.97); }
 
   /* Input base */
   .input-base {
     @apply w-full bg-canvas-card border border-border rounded-2xl text-ink placeholder-ink-muted
-           focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-all duration-150;
+           focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent;
+    transition: border-color var(--dur-fast) ease, box-shadow var(--dur-base) var(--ease-out);
   }
 
   /* Section heading — scoreboard voice, used above every panel group */
   .eyebrow {
     @apply font-display text-2xs font-bold uppercase tracking-[0.18em] text-accent;
   }
+
+  /* Segmented control: a pill group with one selected segment. */
+  .segmented {
+    @apply inline-flex rounded-xl border border-border bg-white p-0.5 text-xs font-semibold relative;
+  }
+  .segmented > button {
+    @apply px-3 py-1.5 rounded-[9px] text-ink-secondary relative z-10;
+    transition: color var(--dur-base) ease;
+  }
+  .segmented > button[aria-pressed="true"],
+  .segmented > button[aria-selected="true"] {
+    @apply text-white;
+  }
+  .segmented > button:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    @apply text-ink;
+  }
+  .segmented-thumb {
+    @apply absolute top-0.5 bottom-0.5 rounded-[9px] bg-accent;
+    transition: left var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out), background-color var(--dur-base) ease;
+  }
+
+  /* Pill filter */
+  .pill {
+    @apply px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-canvas-card text-ink-secondary;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  }
+  .pill:hover { @apply border-border-strong text-ink; transform: translateY(-1px); }
+  .pill:active { transform: scale(0.96); }
+  .pill[aria-pressed="true"] { @apply bg-accent text-white border-accent; }
+
+  /* Data table primitive. `:where()` keeps specificity at zero so a cell's own
+     utility classes (text-left, font-bold…) always win. */
+  .data-table { @apply w-full text-sm; }
+  :where(.data-table) th {
+    @apply px-3 py-2.5 text-2xs uppercase tracking-widest text-ink-muted font-semibold whitespace-nowrap text-right bg-canvas;
+  }
+  :where(.data-table) th:first-child, :where(.data-table) td:first-child { @apply text-left; }
+  :where(.data-table) td { @apply px-3 py-2.5 whitespace-nowrap text-right text-ink-secondary; }
+  :where(.data-table) tbody tr { transition: background-color var(--dur-fast) ease; }
+  :where(.data-table) tbody tr:hover { @apply bg-canvas/70; }
+  :where(.data-table) tr + tr { @apply border-t border-border/60; }
+  :where(.data-table) .total-row td { @apply font-bold text-ink border-t-2 border-border bg-canvas/50; }
+  :where(.data-table) .sticky-col { position: sticky; left: 0; background: inherit; z-index: 1; }
+  :where(.data-table) .is-best { @apply text-accent font-bold; }
+
+  /* Tabs with a sliding underline */
+  .tabs { @apply flex gap-1 relative border-b border-border; }
+  .tabs > button {
+    @apply px-4 py-2.5 text-sm font-semibold text-ink-muted relative -mb-px;
+    transition: color var(--dur-base) ease;
+  }
+  .tabs > button:hover { @apply text-ink; }
+  .tabs > button[aria-selected="true"] { @apply text-accent; }
+  .tabs-indicator {
+    @apply absolute bottom-0 h-0.5 bg-accent rounded-full;
+    transition: left var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out);
+  }
+}
+
+/* Box-score strip: 3 columns on phones, one per stat from sm up. Lives
+   outside the layers so it wins over the `grid-cols-3` utility. */
+@media (min-width: 640px) {
+  .stat-strip { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)) !important; }
 }
 
 /* ---- Motion ------------------------------------------------------------
-   One orchestrated load sequence. Elements set their own delay inline via
-   `style={{ animationDelay }}` rather than each getting a bespoke keyframe. */
+   One vocabulary. Elements pick a keyframe class and, if they're part of a
+   sequence, set `--i` (via <Stagger>) or an inline animationDelay. Below the
+   fold, <Reveal> toggles `.is-visible` when the element scrolls into view. */
 
 @keyframes rise {
-  from {
-    transform: translateX(85%);
-  }
-
-  to {
-    transform: translateY(15%);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fade {
@@ -113,25 +208,111 @@
   to   { opacity: 1; }
 }
 
-.animate-rise {
-  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
-.animate-fade {
-  animation: fade 0.6s ease both;
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Skeleton pulse */
-@keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.45) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.75); }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes flash-highlight {
+  0%   { background-color: rgba(18, 160, 106, 0.28); }
+  100% { background-color: transparent; }
+}
+
+.animate-rise     { animation: rise var(--dur-slow) var(--ease-out) both; }
+.animate-fade     { animation: fade var(--dur-slow) ease both; }
+.animate-scale-in { animation: scale-in 420ms var(--ease-spring) both; }
+.animate-pop      { animation: pop 480ms var(--ease-spring); }
+.page-enter       { animation: page-in 260ms var(--ease-out) both; }
+
+/* Cascade: each direct child rises after the previous one. */
+.stagger > * {
+  animation: rise 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step, 45ms) + var(--stagger-base, 0ms));
+}
+.stagger-rows > tbody > tr {
+  animation: rise 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 640ms var(--ease-out), transform 640ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* Horizontal bar that fills from the left (score components, leader values). */
+.bar-fill {
+  transform-origin: left center;
+  animation: bar-fill 900ms var(--ease-out) both;
+  animation-delay: var(--bar-delay, 120ms);
+}
+.bar-fill-right { transform-origin: right center; }
+
+/* Live indicator */
+.live-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+/* Skeleton shimmer */
 .skeleton {
-  background: #E0E4DC;
   border-radius: 8px;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  background: linear-gradient(90deg, #E0E4DC 0%, #EEF1EC 40%, #E0E4DC 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
 }
+
+/* SVG line draw */
+.draw-path {
+  stroke-dasharray: var(--path-length, 1000);
+  stroke-dashoffset: var(--path-length, 1000);
+  animation: draw 1.1s var(--ease-out) forwards;
+  animation-delay: 200ms;
+}
+
+.flash { animation: flash-highlight 1.2s ease-out both; }
+
+/* Hover lift usable on any element */
+.lift { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+.lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+
+/* Count-up numbers shouldn't reflow their neighbours while ticking. */
+.num-tick { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -139,5 +320,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
   }
+  .reveal { opacity: 1; transform: none; }
+  .live-dot { animation: none; }
+  .skeleton { animation: none; }
 }

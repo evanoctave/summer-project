@@ -82,6 +82,9 @@ export default {
       maxWidth: {
         '8xl': '1280px',
       },
+      gridTemplateColumns: {
+        15: 'repeat(15, minmax(0, 1fr))',
+      },
     },
   },
   plugins: [],
