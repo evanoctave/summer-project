@@ -18,7 +18,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('[Basevolytics] render error', error, info.componentStack);
+    console.error('[Evolytics] render error', error, info.componentStack);
   }
 
   render() {

@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import type { PlayerSearchResult } from '../lib/types';
 import * as api from '../lib/api';
 import PlayerCard from './PlayerCard';
+import BallBatBaseLoader from './BallBatBaseLoader';
 
 interface Props {
   onPlayerSelect: (player: PlayerSearchResult) => void;
@@ -153,7 +154,9 @@ export default function SearchBar({
           className={`input-base ${height} ${compact ? 'pl-9' : 'pl-11 sm:pl-12'} pr-10 font-medium`}
         />
         {isLoading ? (
-          <div className="absolute top-1/2 -translate-y-1/2 right-4 w-4 h-4 border-2 border-border-strong border-t-accent rounded-full animate-spin" />
+          <div className="absolute top-1/2 -translate-y-1/2 right-3.5 text-accent animate-scale-in" aria-live="polite">
+            <BallBatBaseLoader size={compact ? 18 : 22} label="Searching players" />
+          </div>
         ) : query.length > 0 && (
           <button
             type="button"

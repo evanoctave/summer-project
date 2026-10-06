@@ -331,15 +331,27 @@ export interface ComparePlayerResult {
   name: string;
   hasData: boolean;
   seasonsPlayed?: number;
+  /** Range mode: the seasons that fell inside the range and had data. */
+  seasonsIncluded?: string[];
   firstSeason?: string | null;
   lastSeason?: string | null;
   stats: Record<string, string | number> | null;
   hotColdScore?: number | null;
 }
 
+export interface PlayerSpan {
+  playerId: number;
+  group: StatGroup;
+  firstSeason: string | null;
+  lastSeason: string | null;
+  seasons: string[];
+}
+
 export interface CompareResponse {
-  mode: 'season' | 'career';
+  mode: 'season' | 'career' | 'range';
   season?: string;
+  from?: string;
+  to?: string;
   group: StatGroup;
   playerA: ComparePlayerResult;
   playerB: ComparePlayerResult;

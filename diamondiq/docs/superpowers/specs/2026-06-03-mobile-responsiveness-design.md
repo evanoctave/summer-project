@@ -7,7 +7,7 @@
 
 ## Goal
 
-Basevolytics looks correct and usable on a 375px (iPhone) viewport. No content overflows, navigation is reachable, and data-dense pages reflow gracefully.
+Evolytics looks correct and usable on a 375px (iPhone) viewport. No content overflows, navigation is reachable, and data-dense pages reflow gracefully.
 
 ---
 

@@ -16,11 +16,11 @@ import SchedulePage from './pages/SchedulePage';
 import NotFoundPage from './pages/NotFoundPage';
 import type { StatGroup } from './lib/types';
 
-const PREFS_KEY = 'Basevolytics_prefs';
+const PREFS_KEY = 'Evolytics_prefs';
 
 function loadPrefs(): { season: string; group: StatGroup } {
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? localStorage.getItem('Basevolytics_prefs') ?? '{}');
     return {
       season: typeof raw.season === 'string' ? raw.season : String(new Date().getFullYear()),
       group: raw.group === 'pitching' ? 'pitching' : 'hitting',
@@ -67,7 +67,7 @@ export default function App() {
       <footer className="border-t border-border mt-12">
         <div className="max-w-8xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-muted">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-ink">Basevolytics&trade;</span>
+            <span className="font-semibold text-ink">Evolytics&trade;</span>
             <span>·</span>
             <span>Unofficial educational resource</span>
           </div>

@@ -1,4 +1,4 @@
-# Basevolytics™ — MLB Player Analytics Dashboard
+# Evolytics™ — MLB Player Analytics Dashboard
 
 > Every player, every season, every split — plus a recent-form score that tells you who's hot before the box score does.
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-Basevolytics™ is a full-stack web application built on the public MLB Stats API. Search any
+Evolytics™ is a full-stack web application built on the public MLB Stats API. Search any
 player past or present, read their Baseball-Reference-style career and split tables, follow
 today's scores live, and see a **Hot/Cold score** that explains exactly how it was computed.
 
@@ -74,7 +74,7 @@ draw, bars fill. Everything respects `prefers-reduced-motion`.
 ## Architecture
 
 ```
-Basevolytics/
+Evolytics/
   apps/
     api/          Node.js/Express backend
       src/
@@ -127,7 +127,7 @@ Common query params: `season` (default: current year), `group` (`hitting` or `pi
 
 ```bash
 git clone <your-repo-url>
-cd Basevolytics
+cd Evolytics
 npm install
 npm run dev          # API on :4000, web on :3000
 ```

@@ -34,6 +34,7 @@ import {
   calcBBPctPitching,
 } from '../utils/calcAdvancedMetrics';
 import { TEAM_ABBR } from '../utils/teams';
+import { aggregateHitting, aggregatePitching } from '../utils/aggregateStats';
 
 // ─── Fallback list (used when search API is unavailable) ────────────────────
 
@@ -511,5 +512,59 @@ export function emptyPitchingStats(): PitchingStats {
     whip: '0.00', avg: '.000',
     kPer9: '0.00', bbPer9: '0.00', hrPer9: '0.00', hPer9: '0.00', kbb: '—', winPct: '.000',
     advancedMetrics: { kPct: null, bbPct: null, fip: null },
+  };
+}
+
+// ─── Season-range stats ───────────────────────────────────────────────────────
+
+export interface PlayerRangeStats {
+  playerId: number;
+  group: 'hitting' | 'pitching';
+  from: string;
+  to: string;
+  /** Seasons that actually had data inside the range. */
+  seasonsIncluded: string[];
+  /** The player's whole span, so a UI can bound its pickers. */
+  firstSeason: string | null;
+  lastSeason: string | null;
+  hasData: boolean;
+  stats: HittingStats | PitchingStats;
+}
+
+/** Aggregate every season from `from` to `to` inclusive. Traded seasons use
+ *  the combined "TOT" row so nothing is double-counted. */
+export async function getPlayerRangeStats(
+  playerId: number,
+  group: 'hitting' | 'pitching',
+  from: string,
+  to: string
+): Promise<PlayerRangeStats> {
+  const career = await getPlayerCareer(playerId, group);
+  const lo = Math.min(Number(from), Number(to));
+  const hi = Math.max(Number(from), Number(to));
+
+  const bySeason = new Map<string, CareerSeasonRow>();
+  for (const row of career.seasons) {
+    const y = Number(row.season);
+    if (y < lo || y > hi) continue;
+    const existing = bySeason.get(row.season);
+    if (!existing || row.numTeams > existing.numTeams) bySeason.set(row.season, row);
+  }
+  const rows = [...bySeason.values()].sort((a, b) => a.season.localeCompare(b.season));
+
+  const stats = group === 'hitting'
+    ? aggregateHitting(rows.map((r) => r.stats as HittingStats))
+    : aggregatePitching(rows.map((r) => r.stats as PitchingStats));
+
+  return {
+    playerId,
+    group,
+    from: String(lo),
+    to: String(hi),
+    seasonsIncluded: rows.map((r) => r.season),
+    firstSeason: career.firstSeason,
+    lastSeason: career.lastSeason,
+    hasData: rows.length > 0,
+    stats,
   };
 }

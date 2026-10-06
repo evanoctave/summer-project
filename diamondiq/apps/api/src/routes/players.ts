@@ -87,6 +87,48 @@ playersRouter.get('/:playerId/career', async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/players/:playerId/span?group=hitting — first/last season and the
+// list of seasons with data, for bounding a range picker cheaply.
+playersRouter.get('/:playerId/span', async (req: Request, res: Response) => {
+  const playerId = parseId(req, res);
+  if (playerId === null) return;
+
+  const schema = z.object({ group: z.enum(['hitting', 'pitching']).default('hitting') });
+  const { group } = schema.parse(req.query);
+
+  try {
+    const career = await playerService.getPlayerCareer(playerId, group);
+    const seasons = [...new Set(career.seasons.map((s) => s.season))].sort();
+    res.json({ playerId, group, firstSeason: career.firstSeason, lastSeason: career.lastSeason, seasons });
+  } catch {
+    res.status(502).json({ message: 'Failed to fetch career span from MLB API.' });
+  }
+});
+
+// GET /api/players/:playerId/range?group=hitting&from=2019&to=2024
+playersRouter.get('/:playerId/range', async (req: Request, res: Response) => {
+  const playerId = parseId(req, res);
+  if (playerId === null) return;
+
+  const schema = z.object({
+    group: z.enum(['hitting', 'pitching']).default('hitting'),
+    from: z.string().regex(/^\d{4}$/),
+    to: z.string().regex(/^\d{4}$/),
+  });
+  const parsed = schema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'from and to must be four-digit years.' });
+    return;
+  }
+  const { group, from, to } = parsed.data;
+
+  try {
+    res.json(await playerService.getPlayerRangeStats(playerId, group, from, to));
+  } catch {
+    res.status(502).json({ message: 'Failed to aggregate seasons from MLB API.' });
+  }
+});
+
 // GET /api/players/:playerId/splits?season=2026&group=hitting
 playersRouter.get('/:playerId/splits', async (req: Request, res: Response) => {
   const playerId = parseId(req, res);

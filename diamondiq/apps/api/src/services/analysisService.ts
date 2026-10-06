@@ -470,3 +470,26 @@ export function determineCareerWinner(
     reason: `${isA ? nameA : nameB} leads ${isA ? aWins : bWins} of ${contested} contested career categories.`,
   };
 }
+
+export function determineRangeWinner(
+  rows: ComparisonRow[],
+  nameA: string,
+  idA: number,
+  nameB: string,
+  idB: number,
+  from: string,
+  to: string
+): { category: string; playerId: number; reason: string } | null {
+  const aWins = rows.filter((r) => r.advantage === 'playerA').length;
+  const bWins = rows.filter((r) => r.advantage === 'playerB').length;
+  if (aWins === bWins) return null;
+  const contested = rows.filter((r) => r.advantage !== 'tied').length;
+
+  const isA = aWins > bWins;
+  const span = from === to ? from : `${from}–${to}`;
+  return {
+    category: `Overall Performance, ${span}`,
+    playerId: isA ? idA : idB,
+    reason: `${isA ? nameA : nameB} leads ${isA ? aWins : bWins} of ${contested} contested categories across ${span}.`,
+  };
+}

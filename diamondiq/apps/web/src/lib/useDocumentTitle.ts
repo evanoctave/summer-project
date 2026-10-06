@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SUFFIX = 'Basevolytics';
+const SUFFIX = 'Evolytics';
 
 /** Sets the tab title for the page; restores the default on unmount. */
 export function useDocumentTitle(title: string | null | undefined) {

@@ -63,7 +63,7 @@ export default function Header({ season, onSeasonChange, group, onGroupChange }:
       }`}
     >
       <div className="max-w-8xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex-shrink-0 lift rounded-lg" aria-label="Basevolytics home">
+        <Link to="/" className="flex-shrink-0 lift rounded-lg" aria-label="Evolytics home">
           <LogoLockup />
         </Link>
 

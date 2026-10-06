@@ -33,7 +33,7 @@ export async function fetchFromMlb<T>(
         signal: controller.signal,
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'Basevolytics/1.0 (educational project)',
+          'User-Agent': 'Evolytics/1.0 (educational project)',
         },
       });
 

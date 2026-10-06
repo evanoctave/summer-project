@@ -41,7 +41,7 @@ export default function Hero({ onPlayerSelect, selectedPlayerId }: Props) {
           {/* Eyebrow */}
           <span className="inline-flex items-center gap-1.5 text-accent text-xs font-semibold tracking-widest mb-5">
             <span className="w-4 h-px bg-accent" />
-            Basevolytics™
+            Evolytics™
           </span>
 
           {/* Headline */}

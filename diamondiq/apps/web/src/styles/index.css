@@ -307,6 +307,39 @@
 
 .flash { animation: flash-highlight 1.2s ease-out both; }
 
+/* Two stacked <input type=range> as a dual-thumb slider: tracks are invisible,
+   only the thumbs paint and accept the pointer. */
+.range-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+  height: 100%;
+  margin: 0;
+}
+.range-thumb::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+.range-thumb::-moz-range-track { background: transparent; }
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 18px; height: 18px; border-radius: 9999px;
+  background: #fff; border: 3px solid #005C3A;
+  box-shadow: 0 1px 4px rgba(6, 30, 20, 0.25);
+  cursor: grab;
+  margin-top: calc(16px - 9px);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px; height: 18px; border-radius: 9999px;
+  background: #fff; border: 3px solid #005C3A;
+  box-shadow: 0 1px 4px rgba(6, 30, 20, 0.25);
+  cursor: grab;
+}
+.range-thumb:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; box-shadow: 0 0 0 5px rgba(0, 92, 58, 0.15); }
+.range-thumb:focus-visible { outline: none; }
+.range-thumb:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(0, 92, 58, 0.3); }
+
 /* Hover lift usable on any element */
 .lift { transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
 .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }

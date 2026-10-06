@@ -17,6 +17,7 @@ import type {
   TeamScheduleResponse,
   ScoreboardResponse,
   TrendingResponse,
+  PlayerSpan,
 } from './types';
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? '';
@@ -36,7 +37,7 @@ async function apiFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new ApiError(
-      'Cannot connect to the Basevolytics API. Make sure the backend server is running on port 4000.',
+      'Cannot connect to the Evolytics API. Make sure the backend server is running on port 4000.',
       0
     );
   }
@@ -107,7 +108,10 @@ export async function getPlayerAnalysis(
 
 // ─── Compare ─────────────────────────────────────────────────────────────────
 
-export type CompareMode = { mode: 'season'; season: string } | { mode: 'career' };
+export type CompareMode =
+  | { mode: 'season'; season: string }
+  | { mode: 'career' }
+  | { mode: 'range'; from: string; to: string };
 
 export async function comparePlayers(
   playerA: number,
@@ -118,7 +122,13 @@ export async function comparePlayers(
   return apiFetch(`/api/compare${qs({
     playerA, playerB, group, mode: mode.mode,
     season: mode.mode === 'season' ? mode.season : undefined,
+    from: mode.mode === 'range' ? mode.from : undefined,
+    to: mode.mode === 'range' ? mode.to : undefined,
   })}`);
+}
+
+export async function getPlayerSpan(playerId: number, group: StatGroup): Promise<PlayerSpan> {
+  return apiFetch(`/api/players/${playerId}/span${qs({ group })}`);
 }
 
 // ─── Leaders ─────────────────────────────────────────────────────────────────

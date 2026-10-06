@@ -8,12 +8,16 @@ export interface WatchlistPlayer {
     position: string;
 }
 
-const STORAGE_KEY = 'Basevolytics_watchlist';
-const EVENT = 'basevolytics:watchlist';
+const STORAGE_KEY = 'Evolytics_watchlist';
+const EVENT = 'evolytics:watchlist';
+
+const LEGACY_KEY = 'Basevolytics_watchlist';
 
 function load(): WatchlistPlayer[] {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+        // Carry over lists saved under the old product name.
+        const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY) ?? '[]';
+        return JSON.parse(raw);
     } catch {
         return [];
     }

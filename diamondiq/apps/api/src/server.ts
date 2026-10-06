@@ -32,12 +32,12 @@ app.use('/api', (_req: Request, res: Response) => {
 
 // Global error handler
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('[Basevolytics API Error]', err.message);
+  console.error('[Evolytics API Error]', err.message);
   res.status(500).json({ message: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
-  console.log(`Basevolytics API running at http://localhost:${PORT}`);
+  console.log(`Evolytics API running at http://localhost:${PORT}`);
   if (process.env.TRENDING_WARMUP !== 'off') {
     startTrendingRefresh(new Date().getFullYear().toString());
   }

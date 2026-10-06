@@ -5,7 +5,7 @@ Status: approved (autonomous session; decisions recorded here)
 
 ## Goal
 
-Take Basevolytics from "works" to "finished": a coherent motion system, a
+Take Evolytics from "works" to "finished": a coherent motion system, a
 real Hot/Cold score with a visible breakdown, and enough data depth that a
 Baseball-Reference user doesn't feel short-changed, without losing the
 clean, team-identity design the app already has.
