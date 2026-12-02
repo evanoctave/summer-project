@@ -61,7 +61,12 @@ playersRouter.get('/:playerId/stats', async (req: Request, res: Response) => {
     season: z.string().default(currentYear()),
     group: z.enum(['hitting', 'pitching']).default('hitting'),
   });
-  const { season, group } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { season, group } = query.data;
 
   try {
     const stats = await playerService.getPlayerStats(playerId, season, group);
@@ -77,7 +82,12 @@ playersRouter.get('/:playerId/career', async (req: Request, res: Response) => {
   if (playerId === null) return;
 
   const schema = z.object({ group: z.enum(['hitting', 'pitching']).default('hitting') });
-  const { group } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { group } = query.data;
 
   try {
     const career = await playerService.getPlayerCareer(playerId, group);
@@ -94,7 +104,12 @@ playersRouter.get('/:playerId/span', async (req: Request, res: Response) => {
   if (playerId === null) return;
 
   const schema = z.object({ group: z.enum(['hitting', 'pitching']).default('hitting') });
-  const { group } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { group } = query.data;
 
   try {
     const career = await playerService.getPlayerCareer(playerId, group);
@@ -138,7 +153,12 @@ playersRouter.get('/:playerId/splits', async (req: Request, res: Response) => {
     season: z.string().default(currentYear()),
     group: z.enum(['hitting', 'pitching']).default('hitting'),
   });
-  const { season, group } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { season, group } = query.data;
 
   try {
     const splits = await playerService.getPlayerSplits(playerId, season, group);
@@ -158,7 +178,12 @@ playersRouter.get('/:playerId/gamelogs', async (req: Request, res: Response) => 
     group: z.enum(['hitting', 'pitching']).default('hitting'),
     limit: z.coerce.number().min(1).max(200).default(15),
   });
-  const { season, group, limit } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { season, group, limit } = query.data;
 
   try {
     const logs = await playerService.getPlayerGameLogs(playerId, season, group, limit);
@@ -178,7 +203,12 @@ playersRouter.get('/:playerId/analysis', async (req: Request, res: Response) => 
     group: z.enum(['hitting', 'pitching']).default('hitting'),
     limit: z.coerce.number().min(3).max(50).default(15),
   });
-  const { season, group, limit } = schema.parse(req.query);
+  const query = schema.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ message: 'Invalid query parameters.' });
+    return;
+  }
+  const { season, group, limit } = query.data;
 
   try {
     const [statsResult, logsResult] = await Promise.all([

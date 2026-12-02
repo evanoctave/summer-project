@@ -14,9 +14,5 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
-  },
-  "dependencies": {
-    "gh": "^2.8.9",
-    "react-router-dom": "^7.15.1"
   }
 }
